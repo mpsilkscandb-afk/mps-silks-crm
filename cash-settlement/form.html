@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="../config.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MPS Silks KGF — Settlement</title>
+<style>
+/* ── Base ─────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --navy:#4A1426;--navy-d:#33101C;--navy-l:#F7EDEF;
+  --gold:#A8742E;--gold-b:#E3BC6A;--gold-d:#8B5A22;--gold-l:#FBF1D6;
+  --crimson:#C0392B;--crimson-l:#FDECEA;
+  --green:#1E7A1E;--green-l:#EBF5EB;
+  --ivory:#F9F7F0;--white:#FFFFFF;
+  --surface:#F3F1E8;--border:#D8D4C8;--border-l:#EAE6DA;
+  --ink:#1A1A2E;--ink-60:rgba(26,26,46,.55);--ink-30:rgba(26,26,46,.22);
+  --radius:10px;--radius-sm:7px;
+}
+html,body{
+  font-family:'Cambria',Georgia,serif;
+  background:var(--ivory);
+  color:var(--ink);font-size:15px;
+  min-height:100vh;
+}
+
+/* ── Header ──────────────────────────────────── */
+.header{
+  background:var(--navy);
+  padding:0 16px;
+  height:58px;
+  display:flex;align-items:center;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+.header-logo{
+  width:38px;height:38px;
+  background:#33101C;border:1.5px solid #E3BC6A;border-radius:8px;
+  overflow:hidden;padding:3px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-right:11px;
+}
+.header-logo img{width:100%;height:100%;object-fit:contain;}
+.header-info{flex:1;}
+.header-title{
+  color:#fff;font-size:15px;font-weight:700;
+  font-family:'Cambria',Georgia,serif;
+  letter-spacing:.3px;line-height:1.2;
+}
+.header-date{
+  color:rgba(255,255,255,.55);font-size:12px;
+  font-family:'Cambria',Georgia,serif;
+}
+.logout-btn{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.85);
+  font-family:'Cambria',Georgia,serif;
+  font-size:12px;padding:6px 13px;
+  border-radius:var(--radius-sm);cursor:pointer;
+  transition:background .15s;
+}
+.logout-btn:active{background:rgba(255,255,255,.22);}
+
+/* ── Body ─────────────────────────────────────── */
+.body{padding:14px 14px 110px;}
+
+/* ── Section block ────────────────────────────── */
+.section{margin-bottom:14px;}
+.section-head{
+  font-size:11px;font-weight:700;
+  color:var(--navy);
+  text-transform:uppercase;letter-spacing:.9px;
+  padding:0 0 7px 2px;
+  font-family:'Cambria',Georgia,serif;
+  border-bottom:1.5px solid var(--navy-l);
+  margin-bottom:12px;
+}
+
+/* ── Input card ───────────────────────────────── */
+.input-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.field-row{
+  display:grid;gap:0;
+}
+.field-row.cols-2{grid-template-columns:1fr 1fr;}
+.field-row.cols-1{grid-template-columns:1fr;}
+.field{
+  padding:11px 14px 10px;
+  border-bottom:1px solid var(--border-l);
+  border-right:1px solid var(--border-l);
+  position:relative;
+}
+.field:nth-child(2n){border-right:none;}
+.field.last-row,.field-row:last-child .field{border-bottom:none;}
+.field.full{grid-column:1/-1;border-right:none;}
+.field label{
+  display:block;font-size:10.5px;font-weight:700;
+  color:var(--ink-60);margin-bottom:5px;
+  text-transform:uppercase;letter-spacing:.6px;
+  font-family:'Cambria',Georgia,serif;
+}
+.field input{
+  width:100%;border:none;outline:none;
+  font-size:18px;font-weight:600;
+  color:var(--ink);background:transparent;
+  font-family:'Cambria',Georgia,serif;
+  padding:0;
+}
+.field input::placeholder{color:#ccc;font-weight:400;font-size:16px;}
+.field input[type=date]{font-size:15px;font-weight:500;color:var(--ink);}
+
+/* ABV chip */
+.abv-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold-l);
+  border:1.5px solid #D4A820;
+  border-radius:8px;padding:6px 14px;
+  margin-top:4px;
+}
+.abv-chip .lbl{
+  font-size:11px;font-weight:700;color:var(--gold-d);
+  text-transform:uppercase;letter-spacing:.5px;
+  font-family:'Cambria',Georgia,serif;
+}
+.abv-chip .val{
+  font-size:20px;font-weight:700;color:var(--gold-d);
+  font-family:'Cambria',Georgia,serif;
+}
+
+/* ── Diff strip ───────────────────────────────── */
+.diff-strip{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  overflow:hidden;margin-top:10px;
+}
+.diff-cell{
+  padding:12px 10px;text-align:center;
+  border-right:1px solid var(--border-l);
+}
+.diff-cell:last-child{border-right:none;}
+.diff-cell-lbl{
+  font-size:10px;font-weight:700;
+  color:var(--ink-60);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:5px;
+  font-family:'Cambria',Georgia,serif;
+}
+.diff-cell-val{
+  font-size:20px;font-weight:700;
+  color:var(--navy);
+  font-family:'Cambria',Georgia,serif;
+}
+.diff-cell-val.nonzero{color:var(--crimson);}
+
+/* ── Counter table ────────────────────────────── */
+.table-wrap{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{
+  width:100%;border-collapse:collapse;
+  font-family:'Cambria',Georgia,serif;
+  font-size:13px;min-width:620px;
+}
+thead tr{background:var(--navy);}
+th{
+  color:#fff;padding:10px 8px;
+  text-align:center;font-size:11px;
+  font-weight:700;white-space:nowrap;
+  font-family:'Cambria',Georgia,serif;
+  letter-spacing:.3px;
+}
+th:first-child,th:nth-child(2){text-align:left;}
+tbody tr:nth-child(odd){background:#fff;}
+tbody tr:nth-child(even){background:#FAFAF7;}
+tbody tr:hover{background:var(--navy-l);}
+td{
+  padding:0;border-bottom:1px solid var(--border-l);
+  vertical-align:middle;
+}
+td.lbl{
+  padding:9px 8px;font-weight:700;
+  color:var(--navy);font-size:12px;
+  white-space:nowrap;
+}
+td select,td input{
+  width:100%;border:none;outline:none;
+  background:transparent;
+  font-size:13px;color:var(--ink);
+  padding:9px 7px;
+  font-family:'Cambria',Georgia,serif;
+  text-align:center;
+}
+td select{cursor:pointer;text-align:left;}
+td input.name-in{text-align:left;}
+td.tdiff{
+  padding:9px 7px;text-align:center;
+  font-weight:700;font-size:13px;
+  font-family:'Cambria',Georgia,serif;
+}
+td.tdiff.pos{color:var(--crimson);}
+td.tdiff.neg{color:var(--green);}
+td.tdiff.zero{color:var(--ink-60);}
+td.del-td{padding:0 6px;width:36px;}
+.del-btn{
+  width:28px;height:28px;border-radius:6px;border:none;
+  background:var(--crimson-l);color:var(--crimson);
+  font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .12s;
+}
+.del-btn:active{background:#f5c0b8;}
+tfoot tr{background:var(--gold-l);}
+tfoot td{
+  padding:10px 8px;font-weight:700;
+  font-size:13px;text-align:center;
+  color:var(--gold-d);
+  border-top:2px solid #D4A820;
+  font-family:'Cambria',Georgia,serif;
+}
+tfoot td.lbl{text-align:left;color:var(--gold-d);}
+.add-row-btn{
+  width:100%;padding:12px;
+  border:none;border-top:1px solid var(--border-l);
+  background:var(--navy-l);
+  color:var(--navy);font-size:13px;font-weight:700;
+  font-family:'Cambria',Georgia,serif;
+  cursor:pointer;letter-spacing:.3px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .15s;
+}
+.add-row-btn:active{background:#D5DCF0;}
+
+/* ── Bottom bar ───────────────────────────────── */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--white);
+  border-top:1px solid var(--border);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:10px;z-index:200;
+}
+.btn-reset{
+  padding:13px 16px;border-radius:var(--radius);
+  border:1.5px solid var(--border);
+  background:var(--white);color:var(--ink-60);
+  font-size:13px;font-family:'Cambria',Georgia,serif;
+  cursor:pointer;font-weight:600;
+}
+.btn-save{
+  flex:1;padding:13px;border-radius:var(--radius);
+  border:none;background:var(--navy);
+  color:#fff;font-size:15px;font-weight:700;
+  font-family:'Cambria',Georgia,serif;
+  cursor:pointer;letter-spacing:.3px;
+  transition:background .15s;
+}
+.btn-save:active{background:var(--navy-d);}
+
+/* ── Preview overlay ──────────────────────────── */
+.preview-overlay{
+  display:none;position:fixed;inset:0;
+  background:var(--ivory);z-index:300;
+  flex-direction:column;
+  overflow-y:auto;
+}
+.preview-overlay.show{display:flex;}
+.preview-header{
+  background:var(--navy);padding:0 16px;height:58px;
+  display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:10;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+.preview-header-title{
+  color:#fff;font-size:15px;font-weight:700;flex:1;
+  font-family:'Cambria',Georgia,serif;
+}
+.preview-body{padding:14px;flex:1;}
+.preview-img-wrap{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;margin-bottom:14px;
+}
+#settlementCanvas{width:100%;display:block;}
+.preview-actions{
+  display:flex;gap:10px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:var(--white);
+  border-top:1px solid var(--border);
+  position:sticky;bottom:0;
+}
+.btn-edit{
+  flex:1;padding:14px;border-radius:var(--radius);
+  border:1.5px solid var(--navy);background:#fff;
+  color:var(--navy);font-size:14px;font-weight:700;
+  font-family:'Cambria',Georgia,serif;cursor:pointer;
+}
+.btn-wa{
+  flex:2;padding:14px;border-radius:var(--radius);
+  border:none;background:#1DAA61;color:#fff;
+  font-size:14px;font-weight:700;
+  font-family:'Cambria',Georgia,serif;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.saved-badge{
+  flex:2;padding:14px;border-radius:var(--radius);
+  background:var(--green-l);border:1.5px solid var(--green);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:15px;font-weight:700;color:var(--green);
+  font-family:'Cambria',Georgia,serif;
+}
+
+/* ── Saving overlay ───────────────────────────── */
+.saving-ov{
+  display:none;position:fixed;inset:0;
+  background:rgba(26,26,46,.65);
+  z-index:999;align-items:center;
+  justify-content:center;flex-direction:column;gap:14px;
+}
+.saving-ov.show{display:flex;}
+.spin{
+  width:42px;height:42px;
+  border:3px solid rgba(255,255,255,.25);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-txt{color:#fff;font-size:14px;font-family:'Cambria',Georgia,serif;}
+
+/* ── Toast ────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:90px;left:50%;
+  transform:translateX(-50%);
+  background:var(--ink);color:#fff;
+  padding:9px 20px;border-radius:20px;
+  font-size:13px;font-family:'Cambria',Georgia,serif;
+  opacity:0;transition:opacity .28s;
+  pointer-events:none;z-index:9999;white-space:nowrap;
+}
+.toast.show{opacity:1;}
+
+/* datalist styling helper */
+input[list]{-webkit-appearance:none;}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ════════════════════════════════════ -->
+<div class="header">
+  <div class="header-logo">
+    <img src="../logo.png" alt="MPS" onerror="this.parentElement.innerHTML='<b style=\'color:#E3BC6A;font-size:13px;\'>MPS</b>'">
+  </div>
+  <div class="header-info">
+    <div class="header-title">MPS Silks KGF</div>
+    <div class="header-date" id="hDate"></div>
+  </div>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<!-- ══ BODY ══════════════════════════════════════ -->
+<div class="body">
+
+  <!-- TODAY'S SUMMARY -->
+  <div class="section">
+    <div class="section-head">Today's Summary</div>
+    <div class="input-card">
+      <div class="field-row cols-1">
+        <div class="field full">
+          <label>Date</label>
+          <input type="date" id="fDate" oninput="syncDate();recalc()">
+        </div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Today's Sale (₹)</label>
+          <input type="text" id="fSale" placeholder="0" inputmode="numeric" oninput="fmtInput(this);recalc()">
+        </div>
+        <div class="field">
+          <label>Total Bills</label>
+          <input type="text" id="fBills" placeholder="0" inputmode="numeric" oninput="fmtInput(this);recalc()">
+        </div>
+      </div>
+      <div class="field-row cols-1">
+        <div class="field full last-row" style="background:#FEFDF8;">
+          <label>ABV — Average Bill Value</label>
+          <div class="abv-chip" id="abvChip">
+            <span class="lbl">₹</span>
+            <span class="val" id="fAbv">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLECTION -->
+  <div class="section">
+    <div class="section-head">Collection</div>
+    <div class="input-card">
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Cash (₹)</label>
+          <input type="text" id="fCash" placeholder="0" inputmode="numeric" oninput="fmtInput(this);recalc()">
+        </div>
+        <div class="field">
+          <label>Card (₹)</label>
+          <input type="text" id="fCard" placeholder="0" inputmode="numeric" oninput="fmtInput(this);recalc()">
+        </div>
+      </div>
+      <div class="field-row cols-1">
+        <div class="field full last-row">
+          <label>UPI (₹)</label>
+          <input type="text" id="fUpi" placeholder="0" inputmode="numeric" oninput="fmtInput(this);recalc()">
+        </div>
+      </div>
+    </div>
+
+    <div class="diff-strip">
+      <div class="diff-cell">
+        <div class="diff-cell-lbl">Cash Diff</div>
+        <div class="diff-cell-val" id="dCash">0</div>
+      </div>
+      <div class="diff-cell">
+        <div class="diff-cell-lbl">Card Diff</div>
+        <div class="diff-cell-val" id="dCard">0</div>
+      </div>
+      <div class="diff-cell">
+        <div class="diff-cell-lbl">UPI Diff</div>
+        <div class="diff-cell-val" id="dUpi">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTER TABLE -->
+  <div class="section">
+    <div class="section-head">Cash Counter Report</div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:left;width:75px;">Counter</th>
+              <th style="text-align:left;width:115px;">Cashier</th>
+              <th>Cash Diff</th>
+              <th>Card Diff</th>
+              <th>UPI Diff</th>
+              <th>Total Diff</th>
+              <th>Staff Disc</th>
+              <th>Cust Disc</th>
+              <th style="width:36px;"></th>
+            </tr>
+          </thead>
+          <tbody id="cBody"></tbody>
+          <tfoot>
+            <tr>
+              <td class="lbl" colspan="2">TOTAL</td>
+              <td id="ftC">0</td>
+              <td id="ftK">0</td>
+              <td id="ftU">0</td>
+              <td id="ftD" style="font-size:14px;color:var(--navy);">0</td>
+              <td id="ftS">0</td>
+              <td id="ftCu">0</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRow()">＋ &nbsp;Add Counter Row</button>
+    </div>
+  </div>
+
+</div><!-- /body -->
+
+<!-- ══ BOTTOM BAR ════════════════════════════════ -->
+<div class="bottom-bar">
+  <button class="btn-reset" onclick="resetForm()">Reset</button>
+  <button class="btn-save" onclick="doPreview()">Preview &amp; Save →</button>
+</div>
+
+<!-- ══ PREVIEW OVERLAY ═══════════════════════════ -->
+<div class="preview-overlay" id="previewOverlay">
+  <div class="preview-header">
+    <div class="preview-header-title">Settlement Preview</div>
+  </div>
+  <div class="preview-body">
+    <div class="preview-img-wrap">
+      <canvas id="settlementCanvas"></canvas>
+    </div>
+  </div>
+  <div class="preview-actions" id="previewActions">
+    <button class="btn-edit" id="editBtn" onclick="closePreview()">✎ Edit</button>
+    <button class="btn-wa" id="shareBtn" onclick="shareWA()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.004 2C6.476 2 2 6.476 2 12.004c0 1.77.463 3.431 1.258 4.88L2 22l5.248-1.234A9.96 9.96 0 0012.004 22C17.532 22 22 17.524 22 12.004 22 6.476 17.532 2 12.004 2zm0 18.186a8.166 8.166 0 01-4.167-1.143l-.299-.178-3.105.73.761-3.024-.196-.311A8.131 8.131 0 013.814 12c0-4.517 3.673-8.19 8.19-8.19 4.518 0 8.19 3.673 8.19 8.19 0 4.518-3.672 8.186-8.19 8.186z"/></svg>
+      Share &amp; Save
+    </button>
+    <div class="saved-badge" id="savedBadge" style="display:none;">
+      <span style="font-size:20px;">✅</span>
+      <span>Saved to Sheet</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SAVING OVERLAY ════════════════════════════ -->
+<div class="saving-ov" id="savingOv">
+  <div class="spin"></div>
+  <div class="spin-txt" id="savingTxt">Saving to Google Sheet…</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<datalist id="cashierList"></datalist>
+
+<script>
+// ══ CONFIG ════════════════════════════════════════
+const PIN_URL       = "index.html";
+const APPS_SCRIPT   = CASH_API_URL;
+if(mpsIsPlaceholder(APPS_SCRIPT)) mpsNotConnected();
+const SESSION_MS    = 3600000;
+
+// ══ SESSION GUARD ═════════════════════════════════
+(function(){
+  const t = sessionStorage.getItem("mps_auth");
+  if(!t || !sessionStorage.getItem("mps_pin") || (Date.now()-parseInt(t)) >= SESSION_MS){
+    window.location.href = PIN_URL;
+  }
+})();
+
+// Refresh session timestamp on activity
+document.addEventListener("touchstart", ()=> sessionStorage.setItem("mps_auth", Date.now()));
+document.addEventListener("click",      ()=> sessionStorage.setItem("mps_auth", Date.now()));
+
+// Auto-logout check
+setInterval(()=>{
+  const t = sessionStorage.getItem("mps_auth");
+  if(!t || (Date.now()-parseInt(t)) >= SESSION_MS) logout();
+}, 30000);
+
+function logout(){
+  sessionStorage.clear();
+  window.location.href = PIN_URL;
+}
+
+// ══ DEFAULT DATA ══════════════════════════════════
+let counterIds   = ["CS1"];
+let cashierNames = ["CASHIER 1"];
+
+// ══ INIT ══════════════════════════════════════════
+window.addEventListener("load", ()=>{
+  setToday();
+  fetchMaster();
+  buildTable();
+  restoreDraft();
+  updateSuggest();
+});
+
+function setToday(){
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm   = String(d.getMonth()+1).padStart(2,"0");
+  const dd   = String(d.getDate()).padStart(2,"0");
+  document.getElementById("fDate").value = `${yyyy}-${mm}-${dd}`;
+  document.getElementById("hDate").textContent = `${dd}-${mm}-${yyyy}`;
+}
+
+function syncDate(){
+  const v = document.getElementById("fDate").value;
+  if(!v) return;
+  const [y,m,d] = v.split("-");
+  document.getElementById("hDate").textContent = `${d}-${m}-${y}`;
+}
+
+// ══ MASTER DATA ═══════════════════════════════════
+function fetchMaster(){
+  if(mpsIsPlaceholder(APPS_SCRIPT)){
+    buildDatalist();
+    return;
+  }
+  const pin = sessionStorage.getItem("mps_pin") || "";
+  fetch(APPS_SCRIPT + "?pin=" + encodeURIComponent(pin))
+    .then(r=>r.json())
+    .then(data=>{
+      if(data && (data.error === "Incorrect PIN" || data.error === "Unauthorized")){
+        logout();
+        return;
+      }
+      if(data.counterIds?.length)   counterIds   = data.counterIds;
+      if(data.cashierNames?.length) cashierNames = data.cashierNames;
+      buildDatalist();
+      buildTable();
+    })
+    .catch(()=>{ buildDatalist(); });
+}
+
+function buildDatalist(){
+  const dl = document.getElementById("cashierList");
+  dl.innerHTML = cashierNames.map(n=>`<option value="${n}">`).join("");
+}
+
+// ══ TABLE ═════════════════════════════════════════
+function buildTable(){
+  const tbody = document.getElementById("cBody");
+  tbody.innerHTML = "";
+  for(let i=0;i<counterIds.length;i++) addRow(counterIds[i]);
+  calcTotals();
+}
+
+function addRow(fixedId){
+  const tbody = document.getElementById("cBody");
+  const idx   = tbody.rows.length;
+  const cid   = fixedId || "";
+
+  const idOpts = counterIds.map(c=>`<option value="${c}"${c===cid?" selected":""}>${c}</option>`).join("");
+  const newOpt = `<option value="__NEW__">+ New ID</option>`;
+
+  const tr = document.createElement("tr");
+  tr.dataset.idx = idx;
+  tr.innerHTML = `
+    <td>
+      <select onchange="onIdChange(this,${idx})">
+        ${idOpts}${newOpt}
+      </select>
+    </td>
+    <td><input class="name-in" type="text" placeholder="Cashier name" list="cashierList" oninput="calcTotals();saveDraft()"></td>
+    <td><input type="text" placeholder="0" inputmode="numeric" oninput="fmtInput(this);calcTotals();saveDraft()"></td>
+    <td><input type="text" placeholder="0" inputmode="numeric" oninput="fmtInput(this);calcTotals();saveDraft()"></td>
+    <td><input type="text" placeholder="0" inputmode="numeric" oninput="fmtInput(this);calcTotals();saveDraft()"></td>
+    <td class="tdiff zero" id="rtd${idx}">0</td>
+    <td><input type="text" placeholder="0" inputmode="numeric" oninput="fmtInput(this);calcTotals();saveDraft()"></td>
+    <td><input type="text" placeholder="0" inputmode="numeric" oninput="fmtInput(this);calcTotals();saveDraft()"></td>
+    <td class="del-td">
+      <button class="del-btn" onclick="delRow(this)" title="Delete row">✕</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function delRow(btn){
+  const tr = btn.closest("tr");
+  tr.parentNode.removeChild(tr);
+  // re-index rtd ids
+  document.querySelectorAll("#cBody tr").forEach((r,i)=>{
+    r.dataset.idx = i;
+    const td = r.querySelector("[id^='rtd']");
+    if(td) td.id = "rtd"+i;
+    const sel = r.querySelector("select");
+    if(sel) sel.setAttribute("onchange",`onIdChange(this,${i})`);
+    const delB = r.querySelector(".del-btn");
+  });
+  calcTotals(); saveDraft();
+}
+
+function onIdChange(sel, idx){
+  if(sel.value === "__NEW__"){
+    const raw = prompt("Enter new Counter ID (e.g. CS9):");
+    if(raw && raw.trim()){
+      const id = raw.trim().toUpperCase();
+      if(!counterIds.includes(id)) counterIds.push(id);
+      const opt = document.createElement("option");
+      opt.value = id; opt.textContent = id;
+      sel.insertBefore(opt, sel.querySelector('[value="__NEW__"]'));
+      sel.value = id;
+    } else {
+      sel.value = counterIds[0]||"";
+    }
+  }
+}
+
+// ══ INR FORMAT HELPERS ════════════════════════════
+// Strip commas and return raw number
+function raw(id){
+  const el = document.getElementById(id);
+  if(!el) return 0;
+  return parseFloat((el.value||"").replace(/,/g,""))||0;
+}
+function rawVal(str){ return parseFloat((str||"").replace(/,/g,""))||0; }
+
+// Indian number format: 12,00,000
+function fIN(v){
+  const n = Math.abs(Number(v));
+  const sign = Number(v) < 0 ? "-" : "";
+  if(n === 0) return "0";
+  const s = Math.round(n).toString();
+  if(s.length <= 3) return sign + s;
+  const last3 = s.slice(-3);
+  const rest  = s.slice(0, -3);
+  const grouped = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+  return sign + grouped + "," + last3;
+}
+
+// Live format input as user types — keeps cursor stable
+function fmtInput(el){
+  const pos   = el.selectionStart;
+  const old   = el.value;
+  const isNeg = old.startsWith("-");
+  const digits = old.replace(/[^0-9]/g,"");
+  if(!digits){ el.value = isNeg ? "-" : ""; return; }
+  const formatted = (isNeg ? "-" : "") + fIN(parseInt(digits,10));
+  el.value = formatted;
+  const added = formatted.length - old.length;
+  try{ el.setSelectionRange(pos+added, pos+added); }catch(e){}
+}
+
+// ══ CALCULATIONS ══════════════════════════════════
+
+function calcTotals(){
+  const rows = document.querySelectorAll("#cBody tr");
+  let tC=0,tK=0,tU=0,tS=0,tCu=0;
+
+  rows.forEach((r,i)=>{
+    const ins = r.querySelectorAll("input[type=text]:not(.name-in)");
+    const c  = rawVal(ins[0]?.value);
+    const k  = rawVal(ins[1]?.value);
+    const u  = rawVal(ins[2]?.value);
+    const s  = rawVal(ins[3]?.value);
+    const cu = rawVal(ins[4]?.value);
+    const d  = c+k+u;
+
+    const td = document.getElementById("rtd"+i);
+    if(td){
+      td.textContent = fIN(d);
+      td.className   = "tdiff "+(d<0?"neg":d>0?"pos":"zero");
+    }
+    tC+=c; tK+=k; tU+=u; tS+=s; tCu+=cu;
+  });
+
+  setText("ftC",  fIN(tC));
+  setText("ftK",  fIN(tK));
+  setText("ftU",  fIN(tU));
+  setText("ftD",  fIN(tC+tK+tU));
+  setText("ftS",  fIN(tS));
+  setText("ftCu", fIN(tCu));
+
+  // update diff strip from counter totals
+  setDiff("dCash", tC);
+  setDiff("dCard", tK);
+  setDiff("dUpi",  tU);
+
+  updateSuggest();
+  saveDraft();
+}
+
+function setDiff(id, val){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = fIN(val);
+  el.className   = "diff-cell-val"+(val!==0?" nonzero":"");
+}
+
+function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
+
+function recalc(){
+  const sale  = raw("fSale");
+  const bills = raw("fBills");
+  const abvEl = document.getElementById("fAbv");
+  abvEl.textContent = (sale&&bills) ? fIN(Math.round(sale/bills)) : "—";
+  calcTotals();
+}
+
+// ══ SUGGESTION STRIP ══════════════════════════════
+function updateSuggest(){
+  const sale  = raw("fSale");
+  const bills = raw("fBills");
+  const cash  = raw("fCash");
+  const card  = raw("fCard");
+  const upi   = raw("fUpi");
+
+  const rows    = document.querySelectorAll("#cBody tr");
+  let emptyName = 0;
+
+  rows.forEach(r=>{
+    const nameIn = r.querySelector(".name-in");
+    if(nameIn && !nameIn.value.trim()) emptyName++;
+  });
+
+  let msg = "";
+  const issues = [];
+
+  if(!sale)                    issues.push("Today's Sale");
+  if(!bills)                   issues.push("Total Bills");
+  if(!cash && !card && !upi)   issues.push("Collection amounts (Cash / Card / UPI)");
+  if(emptyName > 0)            issues.push(`${emptyName} cashier name(s) missing`);
+
+  if(issues.length === 0){
+    const tDiff = (parseFloat(document.getElementById("ftD")?.textContent?.replace(/,/g,""))||0);
+    if(tDiff !== 0){
+      msg = `⚠️ Total difference is <strong>${fIN(tDiff)}</strong>. Please verify counter entries before saving.`;
+    } else {
+      msg = `✅ All fields filled. Tap <strong>Preview &amp; Save</strong> when ready.`;
+    }
+  } else {
+    msg = `Pending: <strong>${issues.join(" · ")}</strong>`;
+  }
+
+  document.getElementById("suggestText").innerHTML = msg;
+}
+
+// ══ DRAFT ═════════════════════════════════════════
+function saveDraft(){
+  try{
+    const rows = document.querySelectorAll("#cBody tr");
+    const cData = Array.from(rows).map(r=>{
+      const sel = r.querySelector("select");
+      const ni  = r.querySelector(".name-in");
+      const ins = r.querySelectorAll("input[type=number]");
+      return { id:sel?.value||"", name:ni?.value||"",
+               c:ins[0]?.value||"", k:ins[1]?.value||"",
+               u:ins[2]?.value||"", s:ins[3]?.value||"", cu:ins[4]?.value||"" };
+    });
+    localStorage.setItem("mps_draft", JSON.stringify({
+      date:  document.getElementById("fDate").value,
+      sale:  document.getElementById("fSale").value,
+      bills: document.getElementById("fBills").value,
+      cash:  document.getElementById("fCash").value,
+      card:  document.getElementById("fCard").value,
+      upi:   document.getElementById("fUpi").value,
+      rows:  cData
+    }));
+  }catch(e){}
+}
+
+function restoreDraft(){
+  try{
+    const raw = localStorage.getItem("mps_draft");
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(d.date)  document.getElementById("fDate").value  = d.date;
+    if(d.sale)  document.getElementById("fSale").value  = d.sale;
+    if(d.bills) document.getElementById("fBills").value = d.bills;
+    if(d.cash)  document.getElementById("fCash").value  = d.cash;
+    if(d.card)  document.getElementById("fCard").value  = d.card;
+    if(d.upi)   document.getElementById("fUpi").value   = d.upi;
+    if(d.rows?.length){
+      const tbody = document.getElementById("cBody");
+      tbody.innerHTML = "";
+      d.rows.forEach((r,i)=>{
+        addRow(r.id);
+        const tr  = tbody.rows[i];
+        const ni  = tr.querySelector(".name-in");
+        const ins = tr.querySelectorAll("input[type=text]:not(.name-in)");
+        if(ni) ni.value = r.name||"";
+        const vals=[r.c,r.k,r.u,r.s,r.cu];
+        vals.forEach((v,vi)=>{ if(ins[vi]&&v){ const dg=v.replace(/[^0-9]/g,""); ins[vi].value=dg?fIN(parseInt(dg)):"";}});
+      });
+    }
+    recalc();
+    syncDate();
+  }catch(e){}
+}
+
+function resetForm(){
+  if(!confirm("Reset all data?")) return;
+  localStorage.removeItem("mps_draft");
+  ["fSale","fBills","fCash","fCard","fUpi"].forEach(id=>{
+    document.getElementById(id).value="";
+  });
+  document.getElementById("fAbv").textContent = "—";
+  // Reset preview state
+  document.getElementById("editBtn").style.display   = "";
+  document.getElementById("shareBtn").style.display  = "";
+  document.getElementById("savedBadge").style.display = "none";
+  // Unlock form inputs
+  document.querySelectorAll("#formScreen input, #formScreen select").forEach(el=>{
+    el.disabled = false;
+  });
+  _savedData = null;
+  setToday();
+  buildTable();
+  updateSuggest();
+}
+
+// ══ COLLECT ═══════════════════════════════════════
+function collectData(){
+  const dv   = document.getElementById("fDate").value;
+  const [y,m,d] = dv.split("-");
+  const dateStr = `${d}-${m}-${y}`;
+
+  const rows    = document.querySelectorAll("#cBody tr");
+  const counters = Array.from(rows).map(r=>{
+    const sel = r.querySelector("select");
+    const ni  = r.querySelector(".name-in");
+    const ins = r.querySelectorAll("input[type=text]:not(.name-in)");
+    const c   = rawVal(ins[0]?.value);
+    const k   = rawVal(ins[1]?.value);
+    const u   = rawVal(ins[2]?.value);
+    return {
+      counterId:   sel?.value||"",
+      cashierName: ni?.value||"",
+      cashDiff: c, cardDiff: k, upiDiff: u,
+      totalDiff: c+k+u,
+      staffDisc: rawVal(ins[3]?.value),
+      custDisc:  rawVal(ins[4]?.value)
+    };
+  });
+
+  const tC  = rawVal(document.getElementById("ftC").textContent);
+  const tK  = rawVal(document.getElementById("ftK").textContent);
+  const tU  = rawVal(document.getElementById("ftU").textContent);
+  const sale  = raw("fSale");
+  const bills = raw("fBills");
+
+  return {
+    date: dateStr,
+    todaySale: sale, totalBills: bills,
+    abv: bills ? Math.round(sale/bills) : 0,
+    cash: raw("fCash"),
+    card: raw("fCard"),
+    upi:  raw("fUpi"),
+    cashDiff: tC, cardDiff: tK, upiDiff: tU,
+    counters,
+    whatsappShared: false
+  };
+}
+
+// ══ PREVIEW ═══════════════════════════════════════
+function doPreview(){
+  const data = collectData();
+  buildCanvas(data);
+  document.getElementById("previewOverlay").classList.add("show");
+  window.scrollTo(0,0);
+}
+function closePreview(){
+  // If already saved, don't allow going back to edit
+  if(document.getElementById("savedBadge").style.display !== "none"){
+    showToast("Already saved — cannot edit.");
+    return;
+  }
+  document.getElementById("previewOverlay").classList.remove("show");
+}
+
+// ══ CANVAS IMAGE ══════════════════════════════════
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+function buildCanvas(data){
+  const canvas = document.getElementById("settlementCanvas");
+  const W = 900;
+  const RH = 36;
+  const H  = 350 + (data.counters.length + 2)*RH + 46;
+  canvas.width  = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  const NAVY="#4A1426", GOLD="#A8742E", GOLD_L="#FBF1D6",
+        WHITE="#FFFFFF", BORDER="#CCCCCC",
+        INK="#1A1A2E",   GREY="#888888",
+        RED="#C0392B",   GRN="#1E7A1E";
+
+  const FONT = (sz,w)=>`${w||"normal"} ${sz}px Cambria,Georgia,serif`;
+
+  // background
+  ctx.fillStyle = WHITE;
+  ctx.fillRect(0,0,W,H);
+
+  // ── top header ──
+  const HDR = 72;
+  ctx.fillStyle = NAVY;
+  ctx.fillRect(0,0,W,HDR);
+
+  // Logo (async draw — load image)
+  const logoImg = new Image();
+  logoImg.src = "../logo.png";
+  const drawHeader = () => {
+    // Logo box
+    ctx.fillStyle = "#33101C";
+    roundRect(ctx, 14, 10, 52, 52, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#E3BC6A"; ctx.lineWidth = 1; ctx.stroke();
+    try{
+      ctx.drawImage(logoImg, 16, 12, 48, 48);
+    }catch(e){}
+    // Store name
+    ctx.fillStyle = WHITE;
+    ctx.font = FONT(22,"bold");
+    ctx.textAlign = "left";
+    ctx.fillText("MPS SILKS KGF", 76, 35);
+    ctx.font = FONT(12);
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.fillText("Cash Counter Settlement", 76, 56);
+    // Date on right
+    ctx.textAlign = "right";
+    ctx.fillStyle = GOLD_L;
+    ctx.font = FONT(20,"bold");
+    ctx.fillText(data.date, W-18, 42);
+    ctx.textAlign = "left";
+  };
+  if(logoImg.complete){ drawHeader(); }
+  else { logoImg.onload = drawHeader; logoImg.onerror = drawHeader; drawHeader(); }
+
+  // ── summary row 1: sale / bills / abv ──
+  let y = HDR + 8;
+  drawSummaryRow(ctx, y, W, [
+    ["TODAY'S SALE","₹"+fIN(data.todaySale)],
+    ["TOTAL BILLS", String(data.totalBills)],
+    ["ABV",         "₹"+fIN(data.abv)]
+  ], FONT, NAVY, GREY, BORDER);
+  y += 46;
+
+  // ── summary row 2: cash / card / upi ──
+  drawSummaryRow(ctx, y, W, [
+    ["CASH","₹"+fIN(data.cash)],
+    ["CARD","₹"+fIN(data.card)],
+    ["UPI", "₹"+fIN(data.upi)]
+  ], FONT, NAVY, GREY, BORDER);
+  y += 46;
+
+  // ── diff strip ──
+  ctx.fillStyle = "#F7EDEF";
+  ctx.fillRect(0,y,W,46);
+  ctx.strokeStyle = BORDER; ctx.lineWidth=0.5;
+  ctx.strokeRect(0,y,W,46);
+  const diffs=[["CASH DIFF",data.cashDiff],["CARD DIFF",data.cardDiff],["UPI DIFF",data.upiDiff]];
+  diffs.forEach(([lbl,val],i)=>{
+    const cx=(W/3)*i;
+    ctx.fillStyle=GREY; ctx.font=FONT(10,"bold"); ctx.textAlign="center";
+    ctx.fillText(lbl, cx+W/6, y+16);
+    ctx.fillStyle = val!==0 ? RED : NAVY;
+    ctx.font=FONT(17,"bold");
+    ctx.fillText(fIN(val), cx+W/6, y+36);
+    if(i<2){ ctx.beginPath(); ctx.moveTo(cx+W/3,y); ctx.lineTo(cx+W/3,y+46); ctx.strokeStyle=BORDER; ctx.stroke(); }
+  });
+  ctx.textAlign="left";
+  y += 46;
+
+  y += 14;
+
+  // ── counter table header ──
+  const cols=[
+    {l:"COUNTER",  w:80, a:"left"},
+    {l:"CASHIER",  w:140,a:"left"},
+    {l:"CASH DIFF",w:90, a:"center"},
+    {l:"CARD DIFF",w:90, a:"center"},
+    {l:"UPI DIFF", w:90, a:"center"},
+    {l:"TOTAL DIFF",w:105,a:"center"},
+    {l:"STAFF DISC",w:110,a:"center"},
+    {l:"CUST DISC", w:95, a:"center"}
+  ];
+  const tw = cols.reduce((s,c)=>s+c.w,0);
+  cols.forEach(c=>{ c.w = Math.round(c.w*W/tw); });
+
+  ctx.fillStyle = NAVY;
+  ctx.fillRect(0,y,W,36);
+  let cx2=0;
+  cols.forEach(col=>{
+    ctx.fillStyle = WHITE;
+    ctx.font = FONT(10,"bold");
+    ctx.textAlign = col.a==="center"?"center":"left";
+    ctx.fillText(col.l, col.a==="center"?cx2+col.w/2:cx2+8, y+23);
+    cx2+=col.w;
+  });
+  ctx.textAlign="left";
+  y+=36;
+
+  // ── counter rows ──
+  data.counters.forEach((row,ri)=>{
+    ctx.fillStyle = ri%2===0 ? WHITE : "#F9F7F0";
+    ctx.fillRect(0,y,W,RH);
+    ctx.strokeStyle=BORDER; ctx.lineWidth=0.5;
+    ctx.strokeRect(0,y,W,RH);
+
+    const vals=[
+      row.counterId, row.cashierName,
+      fIN(row.cashDiff), fIN(row.cardDiff), fIN(row.upiDiff),
+      fIN(row.totalDiff), fIN(row.staffDisc), fIN(row.custDisc)
+    ];
+    cx2=0;
+    vals.forEach((v,ci)=>{
+      const col=cols[ci];
+      const tx=col.a==="center"?cx2+col.w/2:cx2+8;
+      ctx.textAlign=col.a==="center"?"center":"left";
+      if(ci===0){ ctx.fillStyle=NAVY; ctx.font=FONT(12,"bold"); }
+      else if(ci===5){
+        const nv=parseFloat(v.replace(/,/g,""))||0;
+        ctx.fillStyle=nv<0?GRN:nv>0?RED:GREY;
+        ctx.font=FONT(12,"bold");
+      } else { ctx.fillStyle=INK; ctx.font=FONT(12); }
+      ctx.fillText(v, tx, y+23);
+      cx2+=col.w;
+    });
+    ctx.textAlign="left";
+    y+=RH;
+  });
+
+  // ── totals row ──
+  ctx.fillStyle = GOLD_L;
+  ctx.fillRect(0,y,W,RH+2);
+  ctx.strokeStyle=GOLD; ctx.lineWidth=1.5;
+  ctx.strokeRect(0,y,W,RH+2);
+  const tRows=document.querySelectorAll("#cBody tr");
+  let tC=0,tK=0,tU=0,tS=0,tCu=0;
+  tRows.forEach(r=>{
+    const ins=r.querySelectorAll("input[type=text]:not(.name-in)");
+    tC+=rawVal(ins[0]?.value);
+    tK+=rawVal(ins[1]?.value);
+    tU+=rawVal(ins[2]?.value);
+    tS+=rawVal(ins[3]?.value);
+    tCu+=rawVal(ins[4]?.value);
+  });
+  const totalVals=["TOTAL","",fIN(tC),fIN(tK),fIN(tU),fIN(tC+tK+tU),fIN(tS),fIN(tCu)];
+  cx2=0;
+  totalVals.forEach((v,ci)=>{
+    const col=cols[ci];
+    const tx=col.a==="center"?cx2+col.w/2:cx2+8;
+    ctx.textAlign=col.a==="center"?"center":"left";
+    ctx.fillStyle=GOLD; ctx.font=FONT(12,"bold");
+    ctx.fillText(v, tx, y+23);
+    cx2+=col.w;
+  });
+  ctx.textAlign="left";
+  y+=RH+2;
+
+  // ── footer ──
+  y+=8;
+  ctx.fillStyle="#F3F1E8";
+  ctx.fillRect(0,y,W,30);
+  ctx.fillStyle=GREY; ctx.font=FONT(10);
+  ctx.fillText("MPS Silks, KGF", 16, y+20);
+  ctx.textAlign="right";
+  const now = new Date();
+  const ts = now.toLocaleDateString("en-IN")+", "+now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  ctx.fillText("Generated: "+ts, W-16, y+20);
+  ctx.textAlign="left";
+
+  // outer border
+  ctx.strokeStyle=BORDER; ctx.lineWidth=1;
+  ctx.strokeRect(0,0,W,H);
+}
+
+function drawSummaryRow(ctx, y, W, items, FONT, NAVY, GREY, BORDER){
+  const cellW = W/3;
+  items.forEach(([lbl,val],i)=>{
+    const cx=i*cellW;
+    ctx.strokeStyle=BORDER; ctx.lineWidth=0.5;
+    ctx.fillStyle= i%2===0 ? "#F9F7F0" : "#FFFFFF";
+    ctx.fillRect(cx,y,cellW,46);
+    ctx.strokeRect(cx,y,cellW,46);
+    ctx.fillStyle=GREY; ctx.font=FONT(9,"bold");
+    ctx.textAlign="left";
+    ctx.fillText(lbl, cx+12, y+14);
+    ctx.fillStyle=NAVY; ctx.font=FONT(17,"bold");
+    ctx.fillText(val, cx+12, y+38);
+  });
+}
+
+// ══ WHATSAPP + SAVE ═══════════════════════════════
+let _savedData = null;
+
+async function shareWA(){
+  const data = collectData();
+  data.whatsappShared = true;
+
+  // 1. Save to Google Sheet
+  showSaving("Saving to Google Sheet…");
+  let saveOk = false;
+  if(!mpsIsPlaceholder(APPS_SCRIPT)){
+    try{
+      data.pin = sessionStorage.getItem("mps_pin") || "";
+      const resp = await fetch(APPS_SCRIPT,{method:"POST",body:JSON.stringify(data)});
+      const out = await resp.json().catch(()=>null);
+      if(out && (out.message === "Incorrect PIN" || out.message === "Unauthorized")){
+        logout();
+        return;
+      }
+      saveOk = !!(out && out.status === "success");
+    }catch(e){ saveOk = false; }
+  }
+  hideSaving();
+
+  // 2. Lock form — hide Edit & Share, show Saved badge
+  _savedData = data;
+  document.getElementById("editBtn").style.display    = "none";
+  document.getElementById("shareBtn").style.display   = "none";
+  document.getElementById("savedBadge").style.display = "flex";
+
+  // 3. Lock all form inputs
+  document.querySelectorAll("#formScreen input, #formScreen select").forEach(el=>{
+    el.disabled = true;
+  });
+
+  // 4. Clear draft
+  localStorage.removeItem("mps_draft");
+
+  // 5. Auto-download the settlement image
+  const canvas = document.getElementById("settlementCanvas");
+  try{
+    const link = document.createElement("a");
+    link.download = "MPS_Settlement_" + data.date + ".png";
+    link.href = canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }catch(e){}
+
+  // 6. Small delay then open WhatsApp with pre-filled text
+  setTimeout(()=>{
+    const url = "https://wa.me/?text=" + encodeURIComponent(waText(data));
+    window.open(url, "_blank");
+  }, 800);
+
+  showToast(saveOk ? "Saved ✓  Image downloaded!" : "Image downloaded! (Sheet save failed)");
+}
+
+
+
+function waText(d){
+  return `*MPS SILKS KGF — CASH SETTLEMENT*
+
+Date - ${d.date}
+Total Sales - ₹${fIN(d.todaySale)}
+Total Bills - ${fIN(d.totalBills)}
+ABV - ₹${fIN(d.abv)}
+
+_MPS Silks, KGF_`;
+}
+
+// ══ HELPERS ═══════════════════════════════════════
+function showSaving(t){ document.getElementById("savingTxt").textContent=t; document.getElementById("savingOv").classList.add("show"); }
+function hideSaving(){ document.getElementById("savingOv").classList.remove("show"); }
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2500);
+}
+</script>
+</body>
+</html>
