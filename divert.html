@@ -151,6 +151,8 @@ input,select,textarea{font-family:inherit;outline:0}
 .cb-btn.no{border-color:var(--crimson);background:var(--crimson-l);color:var(--crimson)}
 .coming-back-fields{display:none}
 .coming-back-fields.show{display:block}
+.other-in{margin-top:8px;display:none}
+.other-in.show{display:block}
 
 /* ── Buttons ── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -279,7 +281,9 @@ function api(body){
 /* ── State ── */
 var SECTIONS = [];
 var REASONS  = [];
+var PRODUCTS = [];
 var DIVERTS  = [];
+var OTHER    = "__OTHER__"; // "Others" option value in Section / Product
 var currentTab = "list";
 var expandedId = null;
 
@@ -305,6 +309,13 @@ function dateKeyIST(){
 function boot(){
   SESSION = getSession();
   if(!SESSION){ window.location.href="index.html"; return; }
+
+  // Product list for the "Product Wanted" dropdown — loaded on its own so an
+  // older backend without get_products cannot stop the page from loading
+  api({action:"get_products"}).then(function(r){
+    if(r && r.ok) PRODUCTS = r.products || [];
+    if(currentTab==="new") fillProductOptions();
+  });
 
   Promise.all([
     api({action:"get_sections"}),
@@ -643,10 +654,11 @@ function renderNewForm(){
   }
 
   var sectOptions = '<option value="">— Select Section —</option>';
-  SECTIONS.forEach(function(s){
+  SECTIONS.filter(function(s){ return String(s.is_active).toUpperCase()!=="FALSE"; }).forEach(function(s){
     sectOptions += '<option value="'+esc(s.section_id)+'">'+esc(s.section_name)+
       ' ('+esc(s.type)+')</option>';
   });
+  sectOptions += '<option value="'+OTHER+'">Others (type below)</option>';
 
   var reasonOptions = '<option value="">— Select Reason —</option>';
   REASONS.forEach(function(r){
@@ -702,9 +714,11 @@ function renderNewForm(){
     '<div class="form-section-title">Product Details</div>' +
     '<div class="field-row">' +
       '<div class="field"><label>Section <span class="req">*</span></label>' +
-        '<select id="f_section">'+sectOptions+'</select></div>' +
+        '<select id="f_section" onchange="onSectionChange()">'+sectOptions+'</select>' +
+        '<input id="f_section_other" class="other-in" type="text" placeholder="Type the section name"/></div>' +
       '<div class="field"><label>Product Wanted <span class="req">*</span></label>' +
-        '<input id="f_product" type="text" placeholder="Product name or description"/></div>' +
+        '<select id="f_product" onchange="onProductChange()"></select>' +
+        '<input id="f_product_other" class="other-in" type="text" placeholder="Type the product name or description"/></div>' +
     '</div>' +
     '<div class="field-row">' +
       '<div class="field"><label>Quantity <span class="opt">Optional</span></label>' +
@@ -733,11 +747,63 @@ function renderNewForm(){
   '</div></div>';
 
   document.getElementById("mainContent").innerHTML = html;
+  fillProductOptions();
 }
 
+/* Products for the chosen section (+ products not tied to any section) */
+function productsForSection(sectId){
+  return PRODUCTS.filter(function(p){
+    if(String(p.is_active).toUpperCase()==="FALSE") return false;
+    if(!p.section_id) return true;
+    return !sectId || sectId===OTHER || p.section_id===sectId;
+  }).sort(function(a,b){
+    return String(a.product_name).toLowerCase()<String(b.product_name).toLowerCase()?-1:1;
+  });
+}
+
+function fillProductOptions(){
+  var sel = document.getElementById("f_product");
+  if(!sel) return;
+  var keep = sel.value;
+  var list = productsForSection(gv("f_section"));
+  var html = '<option value="">— Select Product —</option>';
+  list.forEach(function(p){
+    html += '<option value="'+esc(p.product_name)+'">'+esc(p.product_name)+'</option>';
+  });
+  html += '<option value="'+OTHER+'">Others (type below)</option>';
+  sel.innerHTML = html;
+  if(keep && (keep===OTHER || list.some(function(p){return p.product_name===keep;}))) sel.value = keep;
+  // No products set up for this section → go straight to typing
+  if(list.length===0) sel.value = OTHER;
+  onProductChange();
+}
+
+function onSectionChange(){
+  var other = gv("f_section")===OTHER;
+  var box = document.getElementById("f_section_other");
+  if(box){ box.classList.toggle("show", other); if(other) box.focus(); }
+  fillProductOptions();
+}
+
+function onProductChange(){
+  var other = gv("f_product")===OTHER;
+  var box = document.getElementById("f_product_other");
+  if(box) box.classList.toggle("show", other);
+}
+
+/* Toggle Coming Back without re-drawing the form (keeps what was typed) */
 function setCB(val){
   cbState = cbState===val ? "" : val;
-  renderNewForm();
+  var btns = document.querySelectorAll(".coming-back-row .cb-btn");
+  if(btns.length===2){
+    btns[0].classList.toggle("yes", cbState==="Yes");
+    btns[1].classList.toggle("no",  cbState==="No");
+    var y = document.getElementById("cbYesFields"), n = document.getElementById("cbNoFields");
+    if(y) y.classList.toggle("show", cbState==="Yes");
+    if(n) n.classList.toggle("show", cbState==="No");
+  } else {
+    renderNewForm();
+  }
 }
 
 /* ── Create divert ── */
@@ -745,19 +811,26 @@ function createDivert(){
   var alert  = document.getElementById("newAlert");
   var sectEl = document.getElementById("f_section");
   var sectId = gv("f_section");
-  var prod   = gv("f_product");
+  var prod   = gv("f_product")===OTHER ? gv("f_product_other") : gv("f_product");
   var reason = gv("f_reason");
+  var sectName = "";
 
   if(!sectId) { showAlert(alert,"Please select a section."); return; }
-  if(!prod)   { showAlert(alert,"Product name is required."); return; }
+  if(sectId===OTHER){
+    sectName = gv("f_section_other");
+    if(!sectName){ showAlert(alert,"Please type the section name."); return; }
+  } else {
+    sectName = sectEl.options[sectEl.selectedIndex].text.split(" (")[0];
+  }
+  if(!prod)   { showAlert(alert, gv("f_product")===OTHER ? "Please type the product name." : "Please select the product wanted."); return; }
   if(!reason) { showAlert(alert,"Please select a reason."); return; }
   if(!cbState){ showAlert(alert,"Please select if the customer is coming back or not."); return; }
 
   var body = {
     action:           "create_divert",
     date:             dateKeyIST(),
-    section_id:       sectId,
-    section_name:     sectEl.options[sectEl.selectedIndex].text.split(" (")[0],
+    section_id:       sectId===OTHER ? "OTHERS" : sectId,
+    section_name:     sectName,
     product_wanted:   prod,
     qty:              gv("f_qty"),
     price_range:      gv("f_price"),
@@ -791,10 +864,18 @@ function createDivert(){
     if(btn)  btn.disabled=false;
     if(spin) spin.classList.remove("show");
     if(res.ok){
-      toast("Divert raised","ID: "+res.divert_id+
-        (body.section_id && SECTIONS.find(function(s){return s.section_id===body.section_id;}) &&
-         SECTIONS.find(function(s){return s.section_id===body.section_id;}).manager_email
-          ? " · PM notified by email" : ""),"success");
+      var mailNote = "";
+      if(res.mail_error){
+        mailNote = " · Mail not sent: "+esc(res.mail_error);
+      } else if(typeof res.notified === "number"){
+        mailNote = res.notified > 0
+          ? " · Mail sent to section purchase head"+(res.notified>1?"s ("+res.notified+")":"")
+          : (body.section_id==="OTHERS" ? " · Others — no section mail" : " · No purchase head email set for this section");
+      } else {
+        var sObj = SECTIONS.find(function(s){return s.section_id===body.section_id;});
+        if(sObj && sObj.manager_email) mailNote = " · PM notified by email";
+      }
+      toast("Divert raised","ID: "+res.divert_id+mailNote,"success");
       cbState = "";
       /* Refresh */
       api({action:"get_diverts"}).then(function(r){

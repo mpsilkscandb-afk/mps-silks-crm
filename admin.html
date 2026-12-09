@@ -75,7 +75,6 @@ tbody td{padding:12px 16px;font-size:13px;vertical-align:middle}
 .role-crm_manager{background:var(--gold-l);color:var(--gold-d)}
 .role-crm_staff{background:var(--navy-l);color:var(--navy)}
 .role-purchase_manager{background:var(--green-l);color:var(--green)}
-.role-telecaller{background:var(--crimson-l);color:var(--crimson)}
 
 /* ── Status badge ── */
 .badge-active{background:var(--green-l);color:var(--green);
@@ -264,6 +263,7 @@ function api(body){
 var USERS     = [];
 var SECTIONS  = [];
 var REASONS   = [];
+var PRODUCTS  = [];
 var QUESTIONS = [];
 var SETTINGS  = {};
 var currentTab = "";
@@ -288,6 +288,12 @@ function boot(){
     api({action:"get_settings"}),
   ];
   if(isAdmin()) calls.push(api({action:"get_users"}));
+  // Product list for the divert form (loaded separately so an older backend
+  // without get_products cannot break the rest of the admin panel)
+  api({action:"get_products"}).then(function(r){
+    if(r && r.ok) PRODUCTS = r.products || [];
+    if(currentTab==="products") renderProducts();
+  });
 
   Promise.all(calls).then(function(res){
     if(res[0].ok) SECTIONS  = res[0].sections  || [];
@@ -313,6 +319,7 @@ function buildTabs(){
   if(isAdmin())      tabs.push({id:"users",    label:"👥 Users"});
   if(isSuperAdmin()) tabs.push({id:"sections", label:"🏷️ Sections"});
   tabs.push({id:"reasons",   label:"📋 Divert Reasons"});
+  tabs.push({id:"products",  label:"📦 Products"});
   tabs.push({id:"questions", label:"💬 Feedback Questions"});
   tabs.push({id:"settings",  label:"⚙️ Settings"});
 
@@ -330,7 +337,7 @@ function showTab(tab){
   });
   var titles = {
     users:"User Management", sections:"Sections",
-    reasons:"Divert Reasons", questions:"Feedback Questions",
+    reasons:"Divert Reasons", products:"Products", questions:"Feedback Questions",
     settings:"Settings"
   };
   document.getElementById("barTitle").textContent = titles[tab]||tab;
@@ -338,6 +345,7 @@ function showTab(tab){
   if(tab==="users")     renderUsers();
   else if(tab==="sections")  renderSections();
   else if(tab==="reasons")   renderReasons();
+  else if(tab==="products")  renderProducts();
   else if(tab==="questions") renderQuestions();
   else if(tab==="settings")  renderSettings();
 }
@@ -395,7 +403,7 @@ function renderUsers(){
 
 function roleLabel(r){
   var map={super_admin:"Super Admin",admin:"Admin",crm_manager:"CRM Manager",
-    crm_staff:"CRM Staff",purchase_manager:"Purchase Manager",telecaller:"Telecaller"};
+    crm_staff:"CRM Staff",purchase_manager:"Purchase Manager"};
   return map[r]||r;
 }
 
@@ -430,7 +438,7 @@ function openUserModal(userId){
           '<div class="field"><label>Role <span class="req">*</span></label>' +
             '<select id="u_role" onchange="onRoleChange()">' +
               '<option value="">— Select Role —</option>' +
-              ['super_admin','admin','crm_manager','crm_staff','purchase_manager','telecaller'].map(function(r){
+              ['super_admin','admin','crm_manager','crm_staff','purchase_manager'].map(function(r){
                 return '<option value="'+r+'"'+(u&&u.role===r?' selected':'')+'>'+roleLabel(r)+'</option>';
               }).join('') +
             '</select></div>' +
@@ -554,7 +562,7 @@ function renderSections(){
   } else {
     html += '<div class="table-card"><div class="table-wrap"><table>' +
       '<thead><tr><th>Section Name</th><th>Type</th><th>Manager</th>' +
-      '<th>Manager Email</th><th>Status</th>' +
+      '<th>Purchase Head Email</th><th>Status</th>' +
       (isSuperAdmin()?'<th style="text-align:right">Actions</th>':'')+
       '</tr></thead><tbody>';
 
@@ -609,10 +617,10 @@ function openSectionModal(sectId){
         '</div>' +
         '<div class="field-row">' +
           '<div class="field"><label>Manager Name</label>' +
-            '<input id="s_mgrname" type="text" value="'+esc(s?s.manager_name:'')+'" placeholder="Purchase Manager name"/></div>' +
-          '<div class="field"><label>Manager Email</label>' +
-            '<input id="s_mgremail" type="email" value="'+esc(s?s.manager_email:'')+'" placeholder="pm@store.com"/>' +
-            '<p class="field-note">Divert alerts sent to this email</p></div>' +
+            '<input id="s_mgrname" type="text" value="'+esc(s?s.manager_name:'')+'" placeholder="Purchase head name"/></div>' +
+          '<div class="field"><label>Purchase Head Email</label>' +
+            '<input id="s_mgremail" type="text" value="'+esc(s?s.manager_email:'')+'" placeholder="pm@store.com, asst@store.com"/>' +
+            '<p class="field-note">New diverts in this section are mailed here. For 2 or more, separate with commas.</p></div>' +
         '</div>' +
       '</div>' +
       '<div class="modal-footer">' +
@@ -633,12 +641,16 @@ function saveSection(sectId){
   var isEdit = !!sectId;
 
   if(!name){ showAlert(alert,"Section name is required."); return; }
+  var mgrEmails = gv("s_mgremail").split(/[,;\s]+/).filter(function(e){ return e; });
+  var badMgr = mgrEmails.filter(function(e){ return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); });
+  if(badMgr.length){ showAlert(alert,"Please check this email: "+badMgr[0]); return; }
+  var mgrEmail = mgrEmails.join(", ");
 
   var body = isEdit
     ? {action:"update_section",section_id:sectId,section_name:name,type:type,
-        manager_name:gv("s_mgrname"),manager_email:gv("s_mgremail")}
+        manager_name:gv("s_mgrname"),manager_email:mgrEmail}
     : {action:"create_section",section_name:name,type:type,
-        manager_name:gv("s_mgrname"),manager_email:gv("s_mgremail")};
+        manager_name:gv("s_mgrname"),manager_email:mgrEmail};
 
   setLoading("saveSectBtn","saveSectSpin",true);
   hideAlert(alert);
@@ -773,6 +785,136 @@ function deleteReason(reasonId){
       toast("Reason deleted","","success");
       api({action:"get_divert_reasons"}).then(function(r){
         if(r.ok){REASONS=r.reasons||[];renderReasons();}
+      });
+    } else {
+      toast(res.error||"Failed","","error");
+    }
+  });
+}
+
+/* ============================================================
+   PRODUCTS (Product Wanted dropdown in the divert form)
+   Stored in the "products" tab of the CRM sheet.
+   A product linked to a section shows only under that section;
+   a product with no section shows under every section.
+   ============================================================ */
+function sectionNameById(id){
+  var s = SECTIONS.find(function(x){ return x.section_id===id; });
+  return s ? s.section_name : "";
+}
+
+function renderProducts(){
+  var list = PRODUCTS.filter(function(p){ return String(p.is_active).toUpperCase()!=="FALSE"; });
+  var html = '<div class="fade-in">';
+  html += '<div class="sec-header">' +
+    '<div><div class="sec-title serif">Products</div>' +
+    '<div class="sec-sub">Shown in the "Product Wanted" dropdown of the divert form · '+list.length+' products</div></div>' +
+    '<button class="btn btn-teal" onclick="openProductModal()">+ Add Product</button>' +
+  '</div>';
+
+  if(list.length===0){
+    html += '<div class="empty"><div class="empty-icon">📦</div><p>No products added yet. Staff can still pick "Others" and type the product.</p></div>';
+  } else {
+    var sorted = list.slice().sort(function(a,b){
+      var sa = (a.section_name||sectionNameById(a.section_id)||"~").toLowerCase();
+      var sb = (b.section_name||sectionNameById(b.section_id)||"~").toLowerCase();
+      if(sa!==sb) return sa<sb?-1:1;
+      return String(a.product_name).toLowerCase()<String(b.product_name).toLowerCase()?-1:1;
+    });
+    html += '<div class="table-card"><div class="table-wrap"><table>' +
+      '<thead><tr><th>Product</th><th>Section</th>' +
+      '<th style="text-align:right">Actions</th></tr></thead><tbody>';
+    sorted.forEach(function(p){
+      var sect = p.section_id ? (sectionNameById(p.section_id)||p.section_name||p.section_id) : "All Sections";
+      html += '<tr>' +
+        '<td><strong>'+esc(p.product_name)+'</strong></td>' +
+        '<td class="td-muted">'+esc(sect)+'</td>' +
+        '<td><div class="td-actions">' +
+          '<button class="btn btn-ghost btn-sm" onclick="openProductModal(\''+esc(p.product_id)+'\')">Edit</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteProduct(\''+esc(p.product_id)+'\')">Delete</button>' +
+        '</div></td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+  html += '</div>';
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function openProductModal(productId){
+  var p = productId ? PRODUCTS.find(function(x){return x.product_id===productId;}) : null;
+  var isEdit = !!p;
+
+  var sectOptions = '<option value="">All Sections</option>';
+  SECTIONS.filter(function(s){ return String(s.is_active).toUpperCase()!=="FALSE"; }).forEach(function(s){
+    sectOptions += '<option value="'+esc(s.section_id)+'"'+(p&&p.section_id===s.section_id?' selected':'')+'>'+esc(s.section_name)+'</option>';
+  });
+
+  var html =
+    '<div class="modal-overlay" id="productModal">' +
+    '<div class="modal">' +
+      '<div class="modal-header">' +
+        '<div><h3>'+(isEdit?"Edit Product":"New Product")+'</h3>' +
+        '<p>Shown in the divert form</p></div>' +
+        '<button class="modal-close" onclick="closeModal(\'productModal\')">×</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div id="productAlert" class="alert alert-error"></div>' +
+        '<div class="field"><label>Product Name <span class="req">*</span></label>' +
+          '<input id="p_name" type="text" value="'+esc(p?p.product_name:'')+'" placeholder="e.g. Kanchipuram Silk Saree"/></div>' +
+        '<div class="field"><label>Section</label>' +
+          '<select id="p_section">'+sectOptions+'</select>' +
+          '<p class="field-note">Pick a section to show this product only under it, or leave "All Sections".</p></div>' +
+      '</div>' +
+      '<div class="modal-footer">' +
+        '<button class="btn btn-ghost" onclick="closeModal(\'productModal\')">Cancel</button>' +
+        '<button id="saveProductBtn" class="btn btn-teal" onclick="saveProduct(\''+esc(productId||'')+'\')">'+
+          '<span id="saveProductSpin" class="spinner"></span> '+(isEdit?"Update":"Add Product")+
+        '</button>' +
+      '</div>' +
+    '</div></div>';
+
+  document.getElementById("modalHost").innerHTML = html;
+  setTimeout(function(){ var el=document.getElementById("p_name"); if(el) el.focus(); },100);
+}
+
+function saveProduct(productId){
+  var alert  = document.getElementById("productAlert");
+  var name   = gv("p_name");
+  var sectId = gv("p_section");
+  var isEdit = !!productId;
+
+  if(!name){ showAlert(alert,"Product name is required."); return; }
+
+  var body = {action:"save_product", product_name:name,
+    section_id:sectId, section_name:sectId?sectionNameById(sectId):""};
+  if(isEdit) body.product_id = productId;
+
+  setLoading("saveProductBtn","saveProductSpin",true);
+  api(body).then(function(res){
+    setLoading("saveProductBtn","saveProductSpin",false);
+    if(res.ok){
+      closeModal("productModal");
+      toast("Product "+(isEdit?"updated":"added"),"","success");
+      api({action:"get_products"}).then(function(r){
+        if(r.ok){PRODUCTS=r.products||[];renderProducts();}
+      });
+    } else {
+      showAlert(alert,res.error||"Failed.");
+    }
+  }).catch(function(){
+    setLoading("saveProductBtn","saveProductSpin",false);
+    showAlert(alert,"Connection error.");
+  });
+}
+
+function deleteProduct(productId){
+  if(!confirm("Delete this product? It will no longer appear in the divert form.")) return;
+  api({action:"delete_product",product_id:productId}).then(function(res){
+    if(res.ok){
+      toast("Product deleted","","success");
+      api({action:"get_products"}).then(function(r){
+        if(r.ok){PRODUCTS=r.products||[];renderProducts();}
       });
     } else {
       toast(res.error||"Failed","","error");
@@ -979,8 +1121,63 @@ function toggleQ(qId, active){
 /* ============================================================
    SETTINGS
    ============================================================ */
+/* Settings times must be "HH:MM" for <input type="time">. A time cell that
+   Google Sheets turned into a date-time comes back as e.g.
+   "1899-12-30T04:38:50.000Z" — convert it back so the field is not blank. */
+function toHHMM(v, fallback){
+  if(v===null||v===undefined||v==="") return fallback;
+  var s = String(v).trim();
+  var m = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?$/i);
+  if(m){
+    var h = parseInt(m[1],10);
+    if(m[3]){ var pm = m[3].toLowerCase()==="pm"; if(h===12) h = pm?12:0; else if(pm) h += 12; }
+    return String(h).padStart(2,"0")+":"+m[2];
+  }
+  if(/^\d{4}-\d{2}-\d{2}T/.test(s)){
+    var d = new Date(s);
+    if(!isNaN(d)) return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  }
+  return fallback;
+}
+
+/* DER recipients: stored as one comma-separated cell (der_email) */
+var derEmails = [];
+function splitEmails(v){
+  return String(v||"").split(/[,;\s]+/).map(function(e){return e.trim();}).filter(function(e){return e;});
+}
+function derEmailRowsHtml(){
+  var html = '';
+  derEmails.forEach(function(e,i){
+    html += '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
+      '<input type="email" class="der-email-in" value="'+esc(e)+'" placeholder="name@store.com" ' +
+        'oninput="derEmails['+i+']=this.value" style="flex:1"/>' +
+      (derEmails.length>1
+        ? '<button type="button" class="btn btn-danger btn-sm" title="Remove" onclick="removeDerEmail('+i+')">✕</button>'
+        : '') +
+    '</div>';
+  });
+  return html;
+}
+function paintDerEmails(){
+  var box = document.getElementById("derEmailRows");
+  if(box) box.innerHTML = derEmailRowsHtml();
+}
+function addDerEmail(){
+  derEmails.push("");
+  paintDerEmails();
+  var ins = document.querySelectorAll(".der-email-in");
+  if(ins.length) ins[ins.length-1].focus();
+}
+function removeDerEmail(i){
+  derEmails.splice(i,1);
+  if(derEmails.length===0) derEmails.push("");
+  paintDerEmails();
+}
+
 function renderSettings(){
   var s = SETTINGS;
+  derEmails = splitEmails(s.der_email);
+  if(derEmails.length===0) derEmails.push("");
   var html = '<div class="fade-in">';
 
   html += '<div class="settings-card">' +
@@ -997,29 +1194,31 @@ function renderSettings(){
     '<div class="settings-card-title">🕐 Operating Hours</div>' +
     '<div class="field-row">' +
       '<div class="field"><label>Opens At</label>' +
-        '<input id="set_start" type="time" value="'+esc(s.operating_start||'10:00')+'"/></div>' +
+        '<input id="set_start" type="time" value="'+esc(toHHMM(s.operating_start,'10:00'))+'"/></div>' +
       '<div class="field"><label>Closes At</label>' +
-        '<input id="set_end" type="time" value="'+esc(s.operating_end||'22:00')+'"/></div>' +
+        '<input id="set_end" type="time" value="'+esc(toHHMM(s.operating_end,'22:00'))+'"/></div>' +
     '</div>' +
     '<div class="field-row">' +
       '<div class="field"><label>Footfall Entry Grace (minutes)</label>' +
         '<input id="set_grace" type="number" min="0" max="60" value="'+esc(s.footfall_grace_min||'30')+'"/>' +
         '<p class="field-note">How long after slot end staff can submit</p></div>' +
       '<div class="field"><label>Edit Cutoff Time (next day)</label>' +
-        '<input id="set_cutoff" type="time" value="'+esc(s.footfall_edit_cutoff||'10:30')+'"/>' +
+        '<input id="set_cutoff" type="time" value="'+esc(toHHMM(s.footfall_edit_cutoff,'10:30'))+'"/>' +
         '<p class="field-note">Admin edit window next morning</p></div>' +
     '</div>' +
   '</div>';
 
   html += '<div class="settings-card">' +
     '<div class="settings-card-title">📧 Day End Report (DER)</div>' +
-    '<div class="field"><label>DER Email Address</label>' +
-      '<input id="set_der_email" type="email" value="'+esc(s.der_email||'')+'" placeholder="management@store.com"/>' +
-      '<p class="field-note">DER will be emailed to this address when Admin clicks Send DER</p></div>' +
+    '<div class="field"><label>DER Email Addresses</label>' +
+      '<div id="derEmailRows">'+derEmailRowsHtml()+'</div>' +
+      '<button type="button" class="btn btn-ghost btn-sm" onclick="addDerEmail()">+ Add another email</button>' +
+      '<p class="field-note">DER is emailed to every address here when Admin clicks Send DER</p></div>' +
     '<div class="field"><label>WhatsApp Note <span class="opt">Optional</span></label>' +
       '<input id="set_der_wa" type="text" value="'+esc(s.der_whatsapp_note||'')+'" placeholder="Please share this DER on the management WhatsApp group"/>' +
       '<p class="field-note">This note is appended at the bottom of the DER email</p></div>' +
   '</div>';
+  html += '<div id="setAlert" class="alert alert-error"></div>';
   html += '<div id="setSuccess" class="alert alert-success"></div>';
   html += '<div style="display:flex;justify-content:flex-end">' +
     '<button id="saveSetBtn" class="btn btn-teal" onclick="saveSettings()">' +
@@ -1035,7 +1234,16 @@ function saveSettings(){
   var errAlert = document.getElementById("setAlert");
   var sucAlert = document.getElementById("setSuccess");
   var start = gv("set_start"), end = gv("set_end");
+  if(!start || !end){ showAlert(errAlert,"Please enter both opening and closing time."); return; }
   if(start>=end){ showAlert(errAlert,"Opening time must be before closing time."); return; }
+
+  /* DER recipients — 1 or more valid emails, saved comma-separated */
+  var emails = [];
+  document.querySelectorAll(".der-email-in").forEach(function(el){
+    splitEmails(el.value).forEach(function(e){ if(emails.indexOf(e)===-1) emails.push(e); });
+  });
+  var badEmail = emails.filter(function(e){ return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); });
+  if(badEmail.length){ showAlert(errAlert,"Please check this email: "+badEmail[0]); return; }
 
   setLoading("saveSetBtn","saveSetSpin",true);
   hideAlert(errAlert); hideAlert(sucAlert);
@@ -1048,7 +1256,7 @@ function saveSettings(){
     footfall_grace_min:   gv("set_grace"),
     footfall_edit_cutoff: gv("set_cutoff"),
     last_slot_cutoff:     gv("set_cutoff"),
-    der_email:            gv("set_der_email"),
+    der_email:            emails.join(","),
     der_whatsapp_note:    gv("set_der_wa"),
   }}).then(function(res){
     setLoading("saveSetBtn","saveSetSpin",false);

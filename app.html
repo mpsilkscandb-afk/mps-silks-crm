@@ -843,9 +843,27 @@ function renderFootfall() {
   });
 }
 
+/* Settings hour from "10:00", "10:00:00", "10:00 AM" or a date-time string
+   that Google Sheets produced from a time cell. Falls back if unreadable. */
+function settingHour(v, fallback) {
+  if (v === null || v === undefined || v === "") return fallback;
+  var s = String(v).trim();
+  var m = s.match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm)?$/i);
+  if (m) {
+    var h = parseInt(m[1], 10);
+    if (m[3]) { var pm = m[3].toLowerCase() === "pm"; if (h === 12) h = pm ? 12 : 0; else if (pm) h += 12; }
+    return (h >= 0 && h <= 24) ? h : fallback;
+  }
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+    var d = new Date(s);
+    if (!isNaN(d)) return d.getHours();
+  }
+  return fallback;
+}
+
 function buildSlots() {
-  var start = parseInt(ffState.settings.operating_start || "10:00", 10);
-  var end   = parseInt(ffState.settings.operating_end   || "22:00", 10);
+  var start = settingHour(ffState.settings.operating_start, 10);
+  var end   = settingHour(ffState.settings.operating_end,   22);
   var grace = parseInt(ffState.settings.footfall_grace_min || "30", 10);
   var now   = nowIST();
   var hour  = now.getHours();
@@ -905,8 +923,8 @@ function paintFootfall() {
   html += '<div class="page-header">' +
     '<h2 class="serif">Footfall Count</h2>' +
     '<p>' + dateKeyIST() + ' &nbsp;·&nbsp; ' +
-    (ffState.settings.operating_start || "10") + ':00 – ' +
-    (ffState.settings.operating_end   || "22") + ':00</p>' +
+    fmtTime(settingHour(ffState.settings.operating_start, 10)) + ' – ' +
+    fmtTime(settingHour(ffState.settings.operating_end,   22)) + '</p>' +
   '</div>';
 
   // Stats
@@ -1230,7 +1248,6 @@ function boot() {
   var defaultPage = "footfall";
   if (SESSION.user.role === "super_admin" || SESSION.user.role === "admin") defaultPage = "dashboard";
   if (SESSION.user.role === "purchase_manager") { window.location.href = "pm-view.html"; return; }
-  if (SESSION.user.role === "telecaller") { window.location.href = "feedback-list.html"; return; }
   navigate(defaultPage);
 
   // Load company name in background — updates sidebar when ready
