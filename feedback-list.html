@@ -196,9 +196,12 @@ input,select,textarea{font-family:inherit;outline:0}
   <input type="date" id="filterFrom" class="filter-input" onchange="onRangeInput()"/>
   <span class="filter-lbl">To</span>
   <input type="date" id="filterTo" class="filter-input" onchange="onRangeInput()"/>
-  <button class="range-btn" id="rp-today" onclick="setRange('today')">Today</button>
-  <button class="range-btn" id="rp-7d"    onclick="setRange('7d')">Last 7 Days</button>
-  <button class="range-btn" id="rp-month" onclick="setRange('month')">This Month</button>
+  <button class="range-btn" id="rp-today"     onclick="setRange('today')">Today</button>
+  <button class="range-btn" id="rp-yesterday" onclick="setRange('yesterday')">Yesterday</button>
+  <button class="range-btn" id="rp-7d"        onclick="setRange('7d')">Last 7 Days</button>
+  <button class="range-btn" id="rp-30d"       onclick="setRange('30d')">Last 30 Days</button>
+  <button class="range-btn" id="rp-month"     onclick="setRange('month')">This Month</button>
+  <button class="range-btn" id="rp-lastmonth" onclick="setRange('lastmonth')">Last Month</button>
   <select id="filterStatus" class="filter-select" onchange="applyFilter()">
     <option value="">All Status</option>
     <option value="new">New</option>
@@ -319,21 +322,32 @@ function loadFeedback(){
   });
 }
 
+/* Time cell → "HH:MM" ("30/12/1899" = a time-only cell that lost its time) */
+function fbTime(v){
+  var s=String(v||"").trim();
+  var m=s.match(/(\d{1,2}):(\d{2})/);
+  if(m) return String(m[1]).padStart(2,"0")+":"+m[2];
+  return "";
+}
+
 /* ── Date range ── */
 function isoDate(d){
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 function setRange(preset, silent){
   var now = nowIST(), from = new Date(now), to = new Date(now);
+  if(preset==="yesterday"){ from.setDate(from.getDate()-1); to = new Date(from); }
   if(preset==="7d")    from.setDate(from.getDate()-6);
+  if(preset==="30d")   from.setDate(from.getDate()-29);
   if(preset==="month") from = new Date(now.getFullYear(), now.getMonth(), 1);
+  if(preset==="lastmonth"){ from = new Date(now.getFullYear(), now.getMonth()-1, 1); to = new Date(now.getFullYear(), now.getMonth(), 0); }
   document.getElementById("filterFrom").value = isoDate(from);
   document.getElementById("filterTo").value   = isoDate(to);
   markPreset(preset);
   if(!silent) applyFilter();
 }
 function markPreset(preset){
-  ["today","7d","month"].forEach(function(k){
+  ["today","yesterday","7d","30d","month","lastmonth"].forEach(function(k){
     var b = document.getElementById("rp-"+k);
     if(b) b.classList.toggle("active", k===preset);
   });
@@ -397,12 +411,13 @@ function downloadCSV(){
     3:"q3_staff_behaviour", 4:"q4_product_variety", 5:"q5_pricing_value",
     6:"q6_visit_again", 7:"q7_custom"
   };
-  var head = ["Date","Time","Area","Customer","Mobile","Source","Status"];
+  var head = ["Date","Time","Area","Customer","Mobile","Anniversary","Collected by","Source","Status"];
   QUESTIONS.forEach(function(q){ head.push(q.q_text); });
   head.push("Your Voice","Action Taken","Action By");
   var rows = [head];
   list.forEach(function(fb){
-    var r = [fmtDate(fb.date,true), fb.time||"", fb.area||"", fb.cust_name||"", fb.cust_mobile||"",
+    var r = [fmtDate(fb.date,true), fbTime(fb.time), fb.area||"", fb.cust_name||"", fb.cust_mobile||"",
+      fb.cust_anniversary||"", fb.collected_by||(fb.source==="qr_self"?"Customer (QR)":""),
       fb.source==="qr_self"?"QR":"Staff",
       ({new:"New",reviewed:"Reviewed",action_taken:"Action Taken",closed:"Closed"}[fb.status]||"New")];
     QUESTIONS.forEach(function(q,i){ r.push(fb["q"+i] || fb[colMap[i]] || ""); });
@@ -492,12 +507,13 @@ function renderCard(fb){
   var html = '<div class="fb-card">' +
     '<div class="fb-header" id="fbh_'+esc(fb.feedback_id)+'" onclick="toggleCard(\''+esc(fb.feedback_id)+'\')">' +
       '<div class="fb-main">' +
-        '<div class="fb-area">'+(fb.area||"No area specified")+'</div>' +
+        '<div class="fb-area">'+(fb.area?escNT(fb.area):"No area specified")+'</div>' +
         '<div class="fb-meta">' +
-          '<span>📅 '+esc(fmtDate(fb.date, true))+'</span>' +
-          (fb.time?'<span>🕐 '+esc(fb.time)+'</span>':'') +
-          (fb.cust_name?'<span>👤 '+esc(fb.cust_name)+'</span>':'') +
-          (fb.cust_mobile?'<span>📞 '+esc(fb.cust_mobile)+'</span>':'') +
+          '<span>📅 '+escNT(fmtDate(fb.date, true))+'</span>' +
+          (fbTime(fb.time)?'<span>🕐 '+escNT(fbTime(fb.time))+'</span>':'') +
+          (fb.cust_name?'<span>👤 '+escNT(fb.cust_name)+'</span>':'') +
+          (fb.cust_mobile?'<span>📞 '+escNT(fb.cust_mobile)+'</span>':'') +
+          (fb.collected_by?'<span>✍️ '+escNT(fb.collected_by)+'</span>':'') +
         '</div>' +
       '</div>' +
       '<div class="fb-right">' +
@@ -530,8 +546,8 @@ function renderCardBody(fb){
     var isMandatory = String(q.is_mandatory).toUpperCase()==="TRUE";
     if(val || isMandatory){
       html += '<div class="ans-item">' +
-        '<div class="ans-label">'+esc(q.q_text)+'</div>' +
-        '<div class="ans-val">'+(val?esc(val):'<span style="color:var(--ink-30);font-size:11px">Not answered</span>')+'</div>' +
+        '<div class="ans-label">'+escNT(q.q_text)+'</div>' +
+        '<div class="ans-val">'+(val?escNT(val):'<span style="color:var(--ink-30);font-size:11px">Not answered</span>')+'</div>' +
       '</div>';
     }
   });
@@ -539,16 +555,17 @@ function renderCardBody(fb){
 
   /* Your Voice */
   if(fb.your_voice){
-    html += '<div class="voice-box">💬 '+esc(fb.your_voice)+'</div>';
+    html += '<div class="voice-box">💬 '+escNT(fb.your_voice)+'</div>';
   }
 
   /* Personal details */
-  var hasPers = fb.cust_name||fb.cust_mobile||fb.cust_dob;
+  var hasPers = fb.cust_name||fb.cust_mobile||fb.cust_dob||fb.cust_anniversary;
   if(hasPers){
     html += '<div class="personal-row">';
-    if(fb.cust_name)   html += '<span class="personal-item">👤 '+esc(fb.cust_name)+'</span>';
-    if(fb.cust_mobile) html += '<span class="personal-item">📞 '+esc(fb.cust_mobile)+'</span>';
-    if(fb.cust_dob)    html += '<span class="personal-item">🎂 '+esc(fb.cust_dob)+'</span>';
+    if(fb.cust_name)   html += '<span class="personal-item">👤 '+escNT(fb.cust_name)+'</span>';
+    if(fb.cust_mobile) html += '<span class="personal-item">📞 '+escNT(fb.cust_mobile)+'</span>';
+    if(fb.cust_dob)    html += '<span class="personal-item">🎂 '+escNT(fb.cust_dob)+'</span>';
+    if(fb.cust_anniversary) html += '<span class="personal-item">💍 Anniversary: '+escNT(fmtDate(fb.cust_anniversary,true))+'</span>';
     html += '</div>';
   }
 
@@ -557,9 +574,9 @@ function renderCardBody(fb){
   if(isClosed && fb.action_taken){
     html += '<div class="action-taken-box">' +
       '<div class="action-taken-title">✓ Action Taken</div>' +
-      '<div class="action-taken-text">'+esc(fb.action_taken)+'</div>' +
-      (fb.remarks?'<div class="action-taken-text" style="margin-top:4px;color:var(--ink-60)">'+esc(fb.remarks)+'</div>':'') +
-      '<div class="action-taken-meta">By '+esc(fb.action_by||"—")+
+      '<div class="action-taken-text">'+escNT(fb.action_taken)+'</div>' +
+      (fb.remarks?'<div class="action-taken-text" style="margin-top:4px;color:var(--ink-60)">'+escNT(fb.remarks)+'</div>':'') +
+      '<div class="action-taken-meta">By '+escNT(fb.action_by||"—")+
         (fb.action_at?' · '+fmtDate(fb.action_at):'')+'</div>' +
     '</div>';
   }

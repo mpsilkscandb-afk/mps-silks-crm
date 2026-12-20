@@ -163,7 +163,7 @@ input,select,textarea{font-family:inherit;outline:0}
   <div class="header-logo"><img src="logo.png" style="width:100%;height:100%;object-fit:contain;border-radius:14px"/></div>
   <h1>Share Your Feedback</h1>
   <p>Help us serve you better</p>
-  <div class="company-name" id="companyName">Loading…</div>
+  <div class="company-name notranslate" id="companyName" translate="no">Loading…</div>
 </div>
 
 <div class="main" id="mainContent">
@@ -367,7 +367,7 @@ function renderForm() {
 
     html += '<div class="q-card">' +
       '<div class="q-num-tag">Q'+(qi+1)+'</div>' +
-      '<div class="q-text">'+esc(q.q_text)+
+      '<div class="q-text">'+escNT(q.q_text)+
         (mandatory ? '<span class="req"> *</span>' :
                      '<span class="q-optional"> (optional)</span>')+
       '</div><div class="options-list">';
@@ -378,7 +378,7 @@ function renderForm() {
       var cls   = "opt-item" + (isSel ? (isOth?" others-sel":" selected") : "");
       html += '<div class="'+cls+'" onclick="pick(\''+esc(q.q_id)+'\',\''+esc(opt)+'\')">' +
         '<div class="opt-radio"></div>' +
-        '<div class="opt-text">'+esc(opt)+'</div>' +
+        '<div class="opt-text">'+escNT(opt)+'</div>' +
       '</div>';
     });
 
