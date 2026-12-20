@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -471,6 +472,18 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-pk.on span{background:var(--navy)}.db-pk.on b{color:var(--navy)}
 .db-pk i{font-style:normal;color:var(--ink-60);margin-top:4px;white-space:nowrap}
 .db-arow{grid-template-columns:minmax(80px,120px) 1fr 32px 38px}
+.db-cg{margin-bottom:12px}
+.db-cg-h{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.db-celeb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;
+  background:var(--gold-l);border-radius:10px;margin-bottom:6px;font-size:13px}
+.db-years{color:var(--ink-60);font-weight:500}
+.db-wa{flex-shrink:0;background:#1E7A3C;color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;text-decoration:none}
+.db-wa:hover{background:#17602F}
+.db-cbtns{display:flex;gap:6px;flex-shrink:0}
+.db-card-btn{background:#fff;color:var(--navy);border:1px solid var(--navy);font-family:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
+.db-card-btn:hover{background:var(--navy);color:#fff}.db-card-btn:disabled{opacity:.6;cursor:wait}
+.db-dlall{background:var(--navy);color:#fff;border:0;font-family:inherit;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}
+.db-dlall:disabled{opacity:.6;cursor:wait}
 .db-der-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .db-note{font-size:11px;color:var(--ink-60);text-align:center}
 @media(max-width:1180px){.db-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1643,13 +1656,6 @@ function paintDashboard(){
   h += '<div class="db-act amber"><div class="db-act-lbl">Biggest leak</div>' +
        (leak ? '<div class="db-act-big">'+escNT(leak.section)+'</div><div class="db-act-reason" title="'+esc(leak.reason)+'">'+escNT(leak.reason)+'</div><div class="db-act-txt">'+leak.n+' diverts — '+pctOf(leak.n,rows.length)+'% of '+(sec?'this section\'s':'all')+' diverts.</div>'
              : '<div class="db-act-big">None</div><div class="db-act-txt">No diverts in this period.</div>') + '</div>';
-  if(D.has_call_log===false){
-    h += '<div class="db-act"><div class="db-act-lbl">Unhappy customers to call</div><div class="db-act-num serif">'+D.negative_uncalled+'</div>' +
-         '<div class="db-act-txt">'+D.negative_feedback+' negative feedback in this period; '+D.negative_uncalled+' gave a mobile number.</div></div>';
-  } else {
-    h += '<div class="db-act"><div class="db-act-lbl">Negative feedback uncalled</div><div class="db-act-num serif">'+D.negative_uncalled+'</div>' +
-         '<div class="db-act-txt">'+D.negative_feedback+' negative in this period; these have a mobile number and no call yet.</div></div>';
-  }
   h += '</div>';
 
   /* KPI strip */
@@ -1737,72 +1743,18 @@ function paintDashboard(){
 
   h += '</div><div class="db-side">';
 
-  /* Call list */
-  var calls = S.calls, shown = DASH.showAllCalls ? calls : calls.slice(0,5);
-  var badDates = calls.filter(function(c){return c.badDate;}).length;
-  h += '<section class="db-card"><div class="db-card-head"><h2>Call list — coming back</h2><span class="db-hint">'+overdue.length+' overdue · '+dueToday.length+' today'+(badDates?' · '+badDates+' date to check':'')+'</span></div>';
-  if(calls.length===0) h += '<div class="db-empty">No customers due back in the next 7 days</div>';
+  /* Today's celebrations — birthdays and anniversaries */
+  var CE = D.celebrations || {birthdays:[],anniversaries:[]};
+  var ceTotal = CE.birthdays.length + CE.anniversaries.length;
+  CELEB = { day: todayK, list: CE.birthdays.map(function(c){return Object.assign({type:"b"},c);})
+                       .concat(CE.anniversaries.map(function(c){return Object.assign({type:"a"},c);})) };
+  h += '<section class="db-card"><div class="db-card-head"><h2>Today\'s celebrations</h2><span class="db-hint">'+dkLabel(todayK)+' · '+ceTotal+' customer'+(ceTotal===1?'':'s')+'</span>' +
+       (ceTotal ? '<button type="button" class="db-dlall" id="celebAll" onclick="downloadAllCards()">Download all cards</button>' : '') + '</div>';
+  if(!ceTotal) h += '<div class="db-empty">No customer birthdays or anniversaries today</div>';
   else {
-    h += '<div class="db-calls">';
-    shown.forEach(function(c){
-      var cls = c.badDate?"check":c.due<0?"late":c.due===0?"today":"soon";
-      var when = c.badDate ? 'check return date ('+dkToDMY(c.expected_day)+')' :
-                 c.due<0 ? (-c.due)+' day'+(c.due<-1?'s':'')+' late' : c.due===0 ? 'today' : 'in '+c.due+' day'+(c.due>1?'s':'');
-      h += '<div class="db-call '+cls+'"><div><b>'+escNT(c.cust_name||"Customer")+'</b> <span class="db-when">· '+when+'</span></div>' +
-        '<div class="db-call-meta">'+escNT(c.section)+(c.product?' · '+escNT(c.product):'')+(c.cust_mobile?' · <a href="tel:'+esc(c.cust_mobile)+'">'+escNT(c.cust_mobile)+'</a>':'')+
-        (c.status==="available"?' · <b class="db-ok">Stock available</b>':'')+'</div></div>';
-    });
-    h += '</div>';
-    if(calls.length>5) h += '<button class="db-link" onclick="dashToggleCalls()">'+(DASH.showAllCalls?'Show fewer':'See all '+calls.length+' →')+'</button>';
+    h += celebGroup("🎂", "Birthday", "Birthdays", CE.birthdays, 0) + celebGroup("💍", "Wedding anniversary", "Wedding anniversaries", CE.anniversaries, CE.birthdays.length);
+    h += '<div class="db-foot">From the date of birth and anniversary given in feedback. <b>WhatsApp</b> opens the wish message; <b>Card</b> shares or downloads the greeting card (JPEG).</div>';
   }
-  h += '</section>';
-
-  /* Staff leaderboard */
-  var useOwn = DASH.staffPreset!=="same" && DASH.staffData;
-  var staffRows = useOwn ? DASH.staffData.staff : D.staff;
-  h += '<section class="db-card"><div class="db-card-head"><h2>Staff-wise feedback</h2>' +
-    '<label class="db-ctl db-ctl-sm">Dates <select onchange="staffSetPreset(this.value)">' +
-      '<option value="same"'+(DASH.staffPreset==="same"?' selected':'')+'>Same as dashboard</option>' +
-      ["today","yesterday","last7","last30","thismonth","lastmonth","custom"].map(function(kk){
-        return '<option value="'+kk+'"'+(kk===DASH.staffPreset?' selected':'')+'>'+PRESET_LABEL[kk]+'</option>'; }).join("") +
-    '</select></label></div>';
-  if(DASH.staffPreset==="custom")
-    h += '<div class="db-staff-range"><label class="db-ctl db-ctl-sm">From <input type="date" id="stFrom" value="'+DASH.staffFrom+'" onchange="staffCustom()"/></label>' +
-         '<label class="db-ctl db-ctl-sm">To <input type="date" id="stTo" value="'+DASH.staffTo+'" onchange="staffCustom()"/></label></div>';
-  if(DASH.staffPreset!=="same" && DASH.staffFrom)
-    h += '<div class="db-foot" style="margin:-4px 0 8px">'+(DASH.staffLoading?'Loading… ':'')+'Showing '+dkLabel(DASH.staffFrom)+(DASH.staffTo!==DASH.staffFrom?' – '+dkLabel(DASH.staffTo):'')+' '+DASH.staffTo.slice(0,4)+'</div>';
-  if(staffRows.length===0) h += '<div class="db-empty">No feedback in these dates</div>';
-  else {
-    h += '<div class="db-scroll"><table class="db-t"><thead><tr><th scope="col" style="width:8%">#</th><th scope="col" style="width:36%">Staff</th>' +
-      '<th scope="col" style="width:14%" class="r">Count</th><th scope="col" style="width:16%" class="r">Mobile</th><th scope="col" style="width:13%" class="r">CSI</th><th scope="col" style="width:13%" class="r">Neg.</th></tr></thead><tbody>';
-    var rank=0;
-    staffRows.forEach(function(s){
-      if(!s.is_system) rank++;
-      h += '<tr><td class="'+(!s.is_system&&rank<=3?'top':'')+'">'+(s.is_system?'—':rank)+'</td>' +
-        '<th scope="row" class="'+(s.is_system?'muted':'')+'">'+escNT(s.name)+'</th>' +
-        '<td class="r b">'+s.count+'</td><td class="r">'+pctOf(s.with_mobile,s.count)+'%</td>' +
-        '<td class="r">'+(s.csi!==null?s.csi+'%':'—')+'</td><td class="r">'+s.negative+'</td></tr>';
-    });
-    h += '</tbody></table></div>';
-    if(staffRows.some(function(s){return s.name==="Not recorded";}))
-      h += '<div class="db-foot">"Not recorded" = feedback saved before staff names were tracked.</div>';
-    if(staffRows.some(function(s){return s.name==="Customer (QR)";}))
-      h += '<div class="db-foot">"Customer (QR)" = filled on the QR feedback page, which has no staff login. Use <b>New Feedback</b> in the app to credit a staff member.</div>';
-  }
-  h += '</section>';
-
-  /* Divert health */
-  h += '<section class="db-card"><div class="db-card-head"><h2>Divert health'+(sec?' — '+escNT(sec):'')+'</h2></div><div class="db-health">' +
-    healthBox("Avg days to close", S.avgClose!==null?S.avgClose:"—", "") +
-    healthBox("Fulfilled of resolved", S.fulfilledPct!==null?S.fulfilledPct+"%":"—", "") +
-    healthBox("Open 0–3 / 4–7 days", S.age.a+" / "+S.age.b, "") +
-    healthBox("Open 8+ days", S.age.c, S.age.c?"red":"") +
-  '</div>';
-  var st=S.status, tot=rows.length||1;
-  h += '<div class="db-statusbar" aria-hidden="true">' +
-    ['closed','available','sourcing','open','cannot_fulfill'].map(function(x){
-      return st[x]?'<span class="s-'+x+'" style="width:'+(st[x]/tot*100)+'%"></span>':''; }).join("") + '</div>' +
-    '<div class="db-statuslegend"><span>Closed '+st.closed+'</span><span>Available '+st.available+'</span><span>Sourcing '+st.sourcing+'</span><span>Open '+st.open+'</span><span>Cannot fulfill '+st.cannot_fulfill+'</span></div>';
   h += '</section>';
 
   /* Peak hours */
@@ -1845,7 +1797,7 @@ function paintDashboard(){
   }
 
 
-  h += '<div class="db-note">Section filter applies to the divert panels. KPIs, staff feedback and the feedback counts are always for the whole store.</div>';
+  h += '<div class="db-note">Section filter applies to the divert panels. KPIs, celebrations, peak hours and feedback cards are always for the whole store.</div>';
   h += '</div>';
   document.getElementById("content").innerHTML = h;
 }
@@ -1867,6 +1819,152 @@ function biggestLeak(S){
 function pctOf(a,b){ return b ? Math.round(a/b*100) : 0; }
 function jsq(s){ return String(s).replace(/&/g,"&amp;").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
 function kpiCell(l,v,d,cls){ return '<div class="db-kpi '+(cls||'')+'"><div class="db-kpi-l">'+l+'</div><div class="db-kpi-v">'+v+'</div><div class="db-kpi-d">'+(d||'&nbsp;')+'</div></div>'; }
+function celebGroup(icon, label, plural, list, base){
+  if(!list.length) return '';
+  return '<div class="db-cg"><div class="db-cg-h">'+icon+' '+(list.length>1?plural:label)+' · '+list.length+'</div>' +
+    list.map(function(c, i){
+      var wa = c.mobile ? String(c.mobile).replace(/\D/g,"").slice(-10) : "";
+      var type = label==="Birthday" ? "b" : "a";
+      return '<div class="db-celeb"><div><b>'+escNT(c.name||"Customer")+'</b>' +
+        (c.years ? ' <span class="db-years">· '+c.years+(label==="Birthday"?' yrs':' years')+'</span>' : '') +
+        '<div class="db-call-meta">'+(c.area?escNT(c.area):'')+
+        (c.mobile?(c.area?' · ':'')+'<a href="tel:'+esc(c.mobile)+'">'+escNT(c.mobile)+'</a>':'')+'</div></div>' +
+        '<div class="db-cbtns"><button type="button" class="db-card-btn" onclick="sendCard('+(base+i)+', this)" aria-label="Greeting card for '+esc(c.name||"customer")+'">Card</button>' +
+        (wa.length===10 ? '<a class="db-wa" href="https://wa.me/91'+wa+'?text='+encodeURIComponent(wishText(c, type))+'" target="_blank" rel="noopener" aria-label="WhatsApp '+esc(c.name||"customer")+'">WhatsApp</a>' : '') + '</div>' +
+      '</div>';
+    }).join("") + '</div>';
+}
+/* ---------- Greeting cards (Zari Border design) ---------- */
+var CELEB = { day: "", list: [] };
+function wishText(c, type){
+  var n = String(c.name || "").trim() || "Valued Customer";
+  if (type === "b") return "🎉 *Happy Birthday, " + n + "!* 🎂\n\n" +
+    "All of us at *MPS Silks* wish you a year filled with joy, good health and beautiful moments.\n\n" +
+    "Your birthday deserves something special, so we'd love to welcome you at MPS Silks this week. Come in and choose something lovely for yourself. Our team will be happy to help you. ✨\n\n" +
+    "With warm wishes,\n*Team MPS Silks, KGF* 💐";
+  return "💐 *Happy Wedding Anniversary, " + n + "!* 💍\n\n" +
+    (c.years ? "*" + c.years + " beautiful years* together. " : "") +
+    "Wishing you both endless love, happiness and many more wonderful years ahead.\n\n" +
+    "Make this anniversary memorable with something special from *MPS Silks*. Visit us with your family, and we'll be delighted to help you celebrate. ✨\n\n" +
+    "With love,\n*Team MPS Silks, KGF* 🌸";
+}
+var _cardLogo = null, _cardFonts = null;
+function cardAssets(){
+  if (!_cardLogo) _cardLogo = new Promise(function(res){
+    var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = "logo.png";
+  });
+  if (!_cardFonts) _cardFonts = (document.fonts && document.fonts.load ? Promise.all([
+    document.fonts.load('62px "Great Vibes"'), document.fonts.load('700 44px "Cormorant Garamond"'),
+    document.fonts.load('italic 600 22px "Cormorant Garamond"'), document.fonts.load('16px "Inter"'),
+    document.fonts.load('600 13px "Inter"')]) : Promise.resolve()).catch(function(){});
+  return Promise.all([_cardLogo, _cardFonts]).then(function(r){ return r[0]; });
+}
+function cardWrap(ctx, text, maxW){
+  var words = text.split(" "), lines = [], cur = "";
+  words.forEach(function(w){ var t = cur ? cur + " " + w : w;
+    if (ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; });
+  if (cur) lines.push(cur); return lines;
+}
+function cardSpaced(ctx, px){ if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px"; }
+/* Draws one 1080 x 1080 card (design is 540 units, scale 2) and returns a JPEG Blob */
+function drawCard(c, type){
+  return cardAssets().then(function(logo){
+    var S = 2, W = 540, cv = document.createElement("canvas");
+    cv.width = W * S; cv.height = W * S;
+    var x = cv.getContext("2d"); x.scale(S, S); x.textAlign = "center"; x.textBaseline = "middle";
+    var MAROON = "#4A1426", GOLD = "#A8742E", LGOLD = "#E6C27A", IVORY = "#FBF6EC", cx = W / 2;
+    x.fillStyle = IVORY; x.fillRect(0, 0, W, W);
+    x.fillStyle = MAROON; x.fillRect(0, 0, W, 214);
+    if (logo){ var lw = 76, lh = 88, r = Math.min(lw / logo.width, lh / logo.height);
+      var dw = logo.width * r, dh = logo.height * r; x.drawImage(logo, cx - dw / 2, 27 + (lh - dh) / 2, dw, dh); }
+    x.fillStyle = LGOLD; x.font = (type === "b" ? 62 : 56) + 'px "Great Vibes", cursive';
+    x.fillText(type === "b" ? "Happy Birthday" : "Happy Anniversary", cx, 154);
+    /* zari band */
+    x.fillStyle = GOLD; x.fillRect(0, 214, W, 22);
+    for (var k = 11; k < W + 11; k += 22){
+      x.fillStyle = MAROON; x.beginPath(); x.moveTo(k, 217); x.lineTo(k + 8, 225); x.lineTo(k, 233); x.lineTo(k - 8, 225); x.closePath(); x.fill();
+      x.fillStyle = LGOLD; x.beginPath(); x.moveTo(k, 222); x.lineTo(k + 3, 225); x.lineTo(k, 228); x.lineTo(k - 3, 225); x.closePath(); x.fill();
+    }
+    x.fillStyle = LGOLD; x.fillRect(0, 214, W, 2); x.fillRect(0, 234, W, 2);
+    /* name */
+    var name = String(c.name || "").trim() || "Valued Customer", fs = 44;
+    x.fillStyle = MAROON;
+    do { x.font = '700 ' + fs + 'px "Cormorant Garamond", Georgia, serif'; fs -= 2; } while (x.measureText(name).width > 428 && fs > 24);
+    var y = 286; x.fillText(name, cx, y); y += 24;
+    if (type === "a" && c.years){
+      x.fillStyle = GOLD; x.font = 'italic 600 22px "Cormorant Garamond", Georgia, serif';
+      x.fillText(c.years + " beautiful years together", cx, y + 17); y += 30;
+    }
+    /* message */
+    x.fillStyle = "#5A3A40"; x.font = '16px "Inter", "DM Sans", sans-serif';
+    var msg = type === "b" ? "Your special day deserves something special. Choose a new look for yourself at MPS Silks."
+                           : "Wishing you both a lifetime of love. Celebrate with your family at MPS Silks.";
+    y += 12;
+    cardWrap(x, msg, 380).forEach(function(l){ x.fillText(l, cx, y + 12.4); y += 24.8; });
+    /* invitation pill */
+    y += 20; x.font = '600 13px "Inter", "DM Sans", sans-serif'; cardSpaced(x, 1);
+    var pill = "Visit us this week · A special welcome awaits", pw = x.measureText(pill).width + 44, ph = 34;
+    x.fillStyle = MAROON; x.beginPath();
+    if (x.roundRect) x.roundRect(cx - pw / 2, y, pw, ph, ph / 2); else x.rect(cx - pw / 2, y, pw, ph);
+    x.fill(); x.fillStyle = "#F3DDB0"; x.fillText(pill, cx, y + ph / 2 + 0.5);
+    /* footer */
+    x.font = '600 12px "Inter", "DM Sans", sans-serif'; cardSpaced(x, 4); x.fillStyle = GOLD;
+    x.fillText("MPS SILKS · KGF", cx, 508);
+    return new Promise(function(res){ cv.toBlob(function(b){ res(b); }, "image/jpeg", 0.92); });
+  });
+}
+function cardFileName(c){
+  var n = String(c.name || "Customer").replace(/[^A-Za-z0-9 ._-]+/g, " ").replace(/\s+/g, " ").replace(/[. ]+$/, "").trim() || "Customer";
+  var m = String(c.mobile || "").replace(/\D/g, "").slice(-10);
+  return (c.type === "b" ? "Birthday" : "Anniversary") + " - " + n + (m ? " - " + m : "") + ".jpg";
+}
+function saveBlob(blob, name){
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+function sendCard(i, btn){
+  var c = CELEB.list[i]; if (!c) return;
+  if (btn) btn.disabled = true;
+  drawCard(c, c.type).then(function(blob){
+    var file = new File([blob], cardFileName(c), { type: "image/jpeg" });
+    var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], text: wishText(c, c.type) }).catch(function(){});
+    }
+    saveBlob(blob, file.name);
+    toast("Card downloaded", file.name, "success");
+  }).catch(function(e){ toast("Could not make the card", esc(String(e && e.message || e)), "error"); })
+    .then(function(){ if (btn) btn.disabled = false; });
+}
+function loadJSZip(){
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  return new Promise(function(res, rej){
+    var s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+    s.onload = function(){ res(window.JSZip); }; s.onerror = function(){ rej(new Error("Could not load the zip tool. Check the internet connection.")); };
+    document.head.appendChild(s);
+  });
+}
+function downloadAllCards(){
+  var list = CELEB.list; if (!list.length) return;
+  var btn = document.getElementById("celebAll"); if (btn){ btn.disabled = true; btn.textContent = "Preparing…"; }
+  var d = CELEB.day.split("-"), stamp = d.length === 3 ? d[2] + "-" + d[1] + "-" + d[0] : CELEB.day;
+  loadJSZip().then(function(JSZip){
+    var zip = new JSZip(), used = {};
+    return list.reduce(function(p, c){
+      return p.then(function(){ return drawCard(c, c.type).then(function(b){
+        var n = cardFileName(c), base = n.replace(/\.jpg$/, ""), k = 2;
+        while (used[n]) n = base + " (" + (k++) + ").jpg";
+        used[n] = true; zip.file(n, b);
+      }); });
+    }, Promise.resolve()).then(function(){ return zip.generateAsync({ type: "blob" }); });
+  }).then(function(z){
+    saveBlob(z, "MPS Silks wishes " + stamp + ".zip");
+    toast("Cards downloaded", list.length + " JPEG card" + (list.length === 1 ? "" : "s") + " in one zip", "success");
+  }).catch(function(e){ toast("Could not make the cards", esc(String(e && e.message || e)), "error"); })
+    .then(function(){ if (btn){ btn.disabled = false; btn.textContent = "Download all cards"; } });
+}
 function hourShort(h){ var x=h%12||12; return x+(h>=12?"p":"a"); }
 function voiceHtml(v){
   return '<div class="db-voice"><div class="db-vtext">'+escNT(v.text)+'</div>' +

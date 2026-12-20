@@ -5,7 +5,7 @@
 ### What changed
 | File | Change |
 |---|---|
-| `app.html` | New **Action Board dashboard**: Period + From/To dates, section filter, action cards (overdue coming-back customers, aging 8+ days, biggest leak, unhappy customers to call), KPIs vs previous period, section × reason chart and heat map, divert trend, call list, staff-wise feedback (own date picker), divert health, **What customers said**, **Peak footfall hours**, **Where customers come from**, Day End Report at the bottom. A day with 0 bills now shows as entered. |
+| `app.html` | New **Action Board dashboard**: Period + From/To dates, section filter, action cards (overdue coming-back customers, aging 8+ days, biggest leak), KPIs vs previous period, section × reason chart and heat map, divert trend, **Today's celebrations** (customer birthdays and wedding anniversaries today: WhatsApp opens a ready wish message, **Card** makes a Zari Border greeting card JPEG with the customer's name, **Download all cards** gives every card as a separate JPEG in one zip), **What customers said**, **Peak footfall hours**, **Where customers come from**, Day End Report at the bottom. A day with 0 bills now shows as entered. |
 | `feedback.html` | Optional **Wedding Anniversary** in Customer Details |
 | `feedback-list.html` | Extra date buttons: Yesterday, Last 30 Days, Last Month (plus Today, Last 7 Days, This Month, From/To). Shows who collected each feedback and the anniversary; both are also in the CSV download. Time always shows as HH:MM |
 | `divert.html` | **Others** for Reason (Section and Product already had it). **Download PDF / Excel** button in the top bar: section-wise Excel and PDF with section / status / date filters; the PDF prints Tamil, Hindi and English correctly. Expected return date must be between today and one year ahead |
@@ -21,4 +21,4 @@
 ### Notes
 - Feedback saved before this update shows as "Not recorded" in staff-wise views; QR self-fills show as "Customer (QR)".
 - CSI / NPS rules are unchanged. They read the rating questions by position on the form: Q2 Overall, Q3 Staff, Q4 Variety, Q5 Pricing, Q6 Visit again. If the form's questions are re-ordered, update `SCORE_QUESTIONS` in `Code.gs`.
-- MPS has no telecaller call queue, so the dashboard card is "Unhappy customers to call" (negative feedback with a mobile number).
+- Today's celebrations uses the date of birth and anniversary customers give in feedback (all feedback, not only the selected period); a customer who gave feedback twice shows once.
