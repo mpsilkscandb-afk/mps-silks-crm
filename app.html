@@ -457,6 +457,74 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-statuslegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--ink-60);margin-top:6px}
 .db-ctl-sm select,.db-ctl-sm input{min-height:34px;padding:6px 8px;font-size:12px}
 .db-staff-range{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px}
+.db-print-only{display:none}
+.pdf-brand{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+.pdf-brand img{width:42px;height:48px;object-fit:contain}
+.pdf-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--navy)}
+.pdf-sub{font-size:11.5px;color:var(--ink-60);margin-top:2px}
+.pdf-gen{margin-left:auto;text-align:right;font-size:10.5px;color:var(--ink-60);line-height:1.5}
+.pdf-sum{border:1px solid #E6CCD4;background:var(--navy-l);border-radius:10px;padding:10px 14px;margin-top:10px}
+.pdf-sum-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--navy);margin-bottom:4px}
+.pdf-sum ul{margin:0;padding-left:18px;font-size:12px;line-height:1.6;color:var(--ink)}
+.mc-card .db-card-head{margin-bottom:8px}
+.mc-periods{display:flex;align-items:stretch;gap:10px;margin-bottom:8px}
+.mc-periods>div:not(.mc-vs){flex:1;border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+.mc-periods small{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-60)}
+.mc-periods b{display:block;font-family:'DM Serif Display',serif;font-weight:400;font-size:19px;color:var(--navy)}
+.mc-periods span{font-size:11px;color:var(--ink-60)}
+.mc-periods .mc-now{background:var(--navy-l);border-color:#E6CCD4}
+.mc-vs{align-self:center;font-weight:700;color:var(--gold-d)}
+.mc-note{font-size:11px;color:var(--amber-d);background:var(--amber-l);border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.mc-talk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mc-talk>div{border-radius:10px;padding:8px 12px}
+.mc-win{background:#F5F6EC;border:1px solid #DDE1C8}.mc-worry{background:var(--navy-l);border:1px solid #E6CCD4}
+.mc-talk ul{margin:2px 0 0;padding-left:16px;font-size:11.5px;line-height:1.55}
+.mc-h{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--navy);margin-bottom:3px}
+.mc-t{width:100%;border-collapse:collapse;font-size:11.5px}
+.mc-t th{text-align:right;font-size:10px;font-weight:700;color:var(--ink-60);text-transform:uppercase;letter-spacing:.05em;padding:5px 8px;border-bottom:1.5px solid var(--navy)}
+.mc-t th:first-child,.mc-t td:first-child{text-align:left}
+.mc-t td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.mc-t td:first-child{white-space:normal}
+.mc-t tr.mc-sub td{color:var(--ink-60);font-size:10.5px;padding-top:2px;padding-bottom:2px}
+.mc-t tr.mc-grp td{background:var(--surface);font-weight:700;color:var(--navy);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.mc-ch.good{color:#4B5726;font-weight:600}.mc-ch.bad{color:#8E2E45;font-weight:600}.mc-ch small{font-weight:500}
+.mc-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mc-foot{font-size:10px;color:var(--ink-60);margin-top:8px}
+@media print{
+  .mc-card{break-inside:auto!important;page-break-inside:auto!important}
+  .mc-t tr{break-inside:avoid}
+  .mc-two>div,.mc-talk,.mc-periods{break-inside:avoid;page-break-inside:avoid}
+  @page{size:A4 portrait;margin:11mm 10mm 13mm;
+    @bottom-left{content:"MPS Silks · Dashboard report";font-family:'DM Sans',sans-serif;font-size:8pt;color:#7A6E72}
+    @bottom-right{content:"Page " counter(page) " of " counter(pages);font-family:'DM Sans',sans-serif;font-size:8pt;color:#7A6E72}}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+  .app,.main{display:block!important;height:auto!important;overflow:visible!important}
+  .content{overflow:visible!important;padding:0!important}
+  .sidebar,.sidebar-overlay,.topbar,#toastHost,#langBtn,#langMenu,#google_translate_element,.goog-te-banner-frame,
+  .db-head,.db-loading,.db-filter-chip,#dbCeleb,.db-der,.db-note,.vo-tools,.vo-more,.vo-clear,.db-card-btn,.db-wa,.db-dlall{display:none!important}
+  .db-print-only{display:block!important}
+  .db{max-width:none!important;gap:9px!important;padding:0!important;font-size:12px}
+  .fade-in{animation:none!important}
+  .db-card{box-shadow:none!important;break-inside:avoid;page-break-inside:avoid;padding:12px 14px!important}
+  #voCard{break-inside:auto;page-break-inside:auto}
+  .vo-item,.vo-theme,.db-kpi,.db-act,.sc-q{break-inside:avoid;page-break-inside:avoid}
+  #voCard{break-before:page;page-break-before:always}
+  .vo-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+  .vo-item{padding:7px 9px!important;gap:4px!important;border-radius:8px!important}
+  .vo-text{font-size:11.5px!important;line-height:1.4!important}
+  .vo-meta{font-size:9.5px!important;gap:2px 7px!important}
+  .vo-chip,.vo-tag{font-size:9.5px!important}
+  .vo-themes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .db-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .db-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .sc-row{grid-template-columns:1fr!important;gap:9px!important}
+  .db-cols{display:block!important}
+  .db-main{display:flex!important;flex-direction:column;gap:9px;width:100%!important}
+  .db-side{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px;width:100%!important;margin-top:9px;align-items:start}
+  a{color:inherit!important;text-decoration:none!important}
+  button{cursor:default}
+}
 .sc-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .sc-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 22px;align-items:start}
 .sc-card .db-card-head{grid-column:1/-1;margin-bottom:2px}
@@ -1679,7 +1747,7 @@ function paintDashboard(){
   var periodTxt = DASH.from===DASH.to ? dkLabel(DASH.from)+" "+DASH.from.slice(0,4)
     : dkLabel(DASH.from)+" – "+dkLabel(DASH.to)+" "+DASH.to.slice(0,4);
 
-  var h = '<div class="db fade-in">';
+  var h = '<div class="db fade-in"><!--PDFHEAD-->';
 
   /* Header */
   h += '<div class="db-head"><div>' +
@@ -1696,6 +1764,7 @@ function paintDashboard(){
         sectionOptions(D, SA).map(function(s){ return '<option translate="no" class="notranslate" value="'+esc(s)+'"'+(s===sec?' selected':'')+'>'+esc(s)+'</option>'; }).join("") +
       '</select></label>' +
       '<button class="db-btn" onclick="loadDashData()" aria-label="Refresh">↻ Refresh</button>' +
+      '<button class="db-btn db-pdf-btn" onclick="dashPdf()" aria-label="Download dashboard as PDF">⬇ Download PDF</button>' +
     '</div></div>';
   h += '<div id="dbLoading" class="db-loading" style="display:none">Updating…</div>';
   if(sec) h += '<div class="db-filter-chip">Diverts filtered to <b>'+escNT(sec)+'</b> <button onclick="dashSection(\''+jsq(sec)+'\')" aria-label="Clear section filter">✕ Clear</button></div>';
@@ -1793,7 +1862,7 @@ function paintDashboard(){
   var ceTotal = CE.birthdays.length + CE.anniversaries.length;
   CELEB = { day: todayK, list: CE.birthdays.map(function(c){return Object.assign({type:"b"},c);})
                        .concat(CE.anniversaries.map(function(c){return Object.assign({type:"a"},c);})) };
-  h += '<section class="db-card"><div class="db-card-head"><h2>Today\'s celebrations</h2><span class="db-hint">'+dkLabel(todayK)+' · '+ceTotal+' customer'+(ceTotal===1?'':'s')+'</span>' +
+  h += '<section class="db-card" id="dbCeleb"><div class="db-card-head"><h2>Today\'s celebrations</h2><span class="db-hint">'+dkLabel(todayK)+' · '+ceTotal+' customer'+(ceTotal===1?'':'s')+'</span>' +
        (ceTotal ? '<button type="button" class="db-dlall" id="celebAll" onclick="downloadAllCards()">Download all cards</button>' : '') + '</div>';
   if(!ceTotal) h += '<div class="db-empty">No customer birthdays or anniversaries today</div>';
   else {
@@ -1852,6 +1921,7 @@ function paintDashboard(){
 
   h += '<div class="db-note">Section filter applies to the divert panels. KPIs, celebrations, peak hours and feedback cards are always for the whole store.</div>';
   h += '</div>';
+  h = h.replace("<!--PDFHEAD-->", pdfHeadHtml(D, k, p, S, leak, overdue, periodTxt, sec));
   document.getElementById("content").innerHTML = h;
   dashBalance();
 }
@@ -2009,6 +2079,173 @@ function downloadAllCards(){
     .then(function(){ if (btn){ btn.disabled = false; btn.textContent = "Download all cards"; } });
 }
 function hourShort(h){ var x=h%12||12; return x+(h>=12?"p":"a"); }
+/* ---------- Dashboard PDF (A4) ---------- */
+/* Print-only header + key points; the PDF itself is the browser's "Save as PDF". */
+function pdfHeadHtml(D, k, p, S, leak, overdue, periodTxt, sec){
+  var now = nowIST(), SC = D.scores || {}, T = (SC.target || {csi:80, nps:95});
+  var pts = [];
+  function chg(c, pv, pts_){ if (c === null || pv === null || pv === undefined) return "";
+    var d = Math.round((c - pv) * 10) / 10; return d === 0 ? " (same as before)" : " (" + (d > 0 ? "up " : "down ") + Math.abs(d) + (pts_ ? " pts" : "") + ")"; }
+  pts.push("Footfall <b>" + nfmt(k.footfall) + "</b>, bills <b>" + (k.bills ? nfmt(k.bills) : "not entered") + "</b>" +
+           (k.conversion !== null ? ", conversion <b>" + k.conversion + "%</b>" + chg(k.conversion, p.conversion, true) : "") + ".");
+  if (k.csi.score !== null || k.nps.score !== null) {
+    var parts = (SC.parts || []).filter(function(x){ return x.n; });
+    var weak = parts.length ? parts.reduce(function(a, b){ return b.score < a.score ? b : a; }) : null;
+    pts.push("CSI <b>" + (k.csi.score === null ? "—" : k.csi.score + "%") + "</b> (target " + T.csi + "%), NPS <b>" + (k.nps.score === null ? "—" : k.nps.score) + "</b> (target " + T.nps + ")" +
+             (weak && parts.length > 1 ? ". Weakest area: <b>" + weak.label + "</b> at " + weak.score + "%." : "."));
+  }
+  pts.push("Diverts <b>" + nfmt(k.diverts) + "</b>" + (k.divert_rate !== null ? " (" + k.divert_rate + "% of footfall)" : "") +
+           (leak ? ". Biggest leak: <b>" + escNT(leak.section) + "</b> — " + escNT(leak.reason) + " (" + leak.n + ")." : "."));
+  pts.push("<b>" + overdue.length + "</b> customers promised to come back and are overdue for a call; <b>" + S.age.c + "</b> diverts are open more than 8 days.");
+  var V = D.voices || {}, VT = (V.themes || []).filter(function(t){ return t.unhappy; }).sort(function(a, b){ return b.unhappy - a.unhappy; });
+  if (V.total) pts.push("<b>" + V.total + "</b> written comments, " + pctOf((V.counts || {}).happy || 0, V.total) + "% happy" +
+           (VT.length ? ". Most complaints about <b>" + VT[0].label + "</b> (" + VT[0].unhappy + ")." : "."));
+  var PH = D.peak_hours || [];
+  if (PH.length) { var b = PH.slice().sort(function(a, c){ return c.avg - a.avg; })[0]; pts.push("Busiest hour: <b>" + fmtRange(b.hour) + "</b> (avg " + b.avg + " visitors)."); }
+  return '<div class="db-print-only pdf-head"><div class="pdf-brand"><img src="logo.png" alt="">' +
+      '<div><div class="pdf-title">' + escNT(D.company) + ' — Dashboard report</div>' +
+      '<div class="pdf-sub">' + esc(PRESET_LABEL[DASH.preset]) + ' · ' + periodTxt + ' · compared with the previous ' + D.period.days + ' day' + (D.period.days > 1 ? 's' : '') +
+      (sec ? ' · Diverts: <b>' + escNT(sec) + '</b> only' : '') + '</div></div>' +
+      '<div class="pdf-gen">Generated ' + now.toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"}) + ', ' +
+      now.toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"}) + (SESSION && SESSION.user ? '<br>by ' + esc(SESSION.user.name) : '') + '</div></div>' +
+    '<div class="pdf-sum"><div class="pdf-sum-h">Key points · selected period</div><ul>' + pts.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul></div></div>';
+}
+var _pdfSaved = null, _pdfBusy = false;
+/* Month-end meeting: this month vs last month (PDF only).
+   From the 6th of a month: this month = 1st → today, last month = the whole previous month.
+   On the 1st–5th the month has only just started, so the two whole months before are compared. */
+function pdfMonths(todayK){
+  var t = dkToDate(todayK), y = t.getFullYear(), m = t.getMonth();
+  function key(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function last(yy, mm){ return new Date(yy, mm + 1, 0); }
+  var A, B;
+  if (t.getDate() <= 5) { A = { from: new Date(y, m - 1, 1), to: last(y, m - 1) }; B = { from: new Date(y, m - 2, 1), to: last(y, m - 2) }; }
+  else                  { A = { from: new Date(y, m, 1), to: t };              B = { from: new Date(y, m - 1, 1), to: last(y, m - 1) }; }
+  [A, B].forEach(function(r){
+    r.f = key(r.from); r.t = key(r.to); r.days = r.to.getDate() - r.from.getDate() + 1;
+    var full = r.to.getDate() === last(r.from.getFullYear(), r.from.getMonth()).getDate();
+    r.name = r.from.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    r.sub = full ? "whole month · " + r.days + " days" : r.from.getDate() + "–" + r.to.getDate() + " " + r.from.toLocaleDateString("en-IN", { month: "short" }) + " · " + r.days + " days";
+  });
+  return { cur: A, prev: B };
+}
+function monthCompareHtml(M, A, B){
+  var ka = A.kpi, kb = B.kpi;
+  function per(v, d){ return v === null || v === undefined || !d ? null : Math.round(v / d * 10) / 10; }
+  function f(v, unit){ return v === null || v === undefined ? "—" : (typeof v === "number" ? v.toLocaleString("en-IN") : v) + (unit || ""); }
+  var sameDays = M.cur.days === M.prev.days;
+  function ch(a, b, lowerBetter, unit, neutral){
+    if (a === null || a === undefined || b === null || b === undefined) return '<td class="mc-ch">—</td>';
+    var d = Math.round((a - b) * 10) / 10;
+    if (d === 0) return '<td class="mc-ch">same</td>';
+    var good = lowerBetter ? d < 0 : d > 0;
+    var pct = unit === "pts" || !b ? "" : ' <small>(' + (d > 0 ? "+" : "") + Math.round(d / b * 100) + '%)</small>';
+    return '<td class="mc-ch ' + (neutral ? "" : good ? "good" : "bad") + '">' + (d > 0 ? "▲ " : "▼ ") + Math.abs(d).toLocaleString("en-IN") + (unit === "pts" ? " pts" : "") + pct + '</td>';
+  }
+  var rows = [], moves = [];
+  /* kind: "total" = a count that depends on the number of days, "day" = its per-day row */
+  function row(lbl, b, a, lowerBetter, unit, sfx, sub, kind){
+    var neutral = kind === "total" && !sameDays;
+    rows.push('<tr' + (sub ? ' class="mc-sub"' : '') + '><td>' + lbl + '</td><td>' + f(b, sfx) + '</td><td><b>' + f(a, sfx) + '</b></td>' + ch(a, b, lowerBetter, unit, neutral) + '</tr>');
+    var talk = kind === "total" ? sameDays : kind === "day" ? !sameDays : !sub;
+    if (talk && a !== null && a !== undefined && b !== null && b !== undefined && a !== b)
+      moves.push({ lbl: lbl.replace(/<[^>]+>/g, ""), good: lowerBetter ? a < b : a > b, size: unit === "pts" ? Math.abs(a - b) : (b ? Math.abs(a - b) / Math.abs(b) * 100 : 0),
+                   txt: f(b, sfx) + " → " + f(a, sfx) });
+  }
+  function grp(t){ rows.push('<tr class="mc-grp"><td colspan="4">' + t + '</td></tr>'); }
+  grp("Sales");
+  row("Footfall", kb.footfall, ka.footfall, false, "", "", false, "total");
+  row("Footfall per day", per(kb.footfall, M.prev.days), per(ka.footfall, M.cur.days), false, "", "", true, "day");
+  row("Bills", kb.bills || null, ka.bills || null, false, "", "", false, "total");
+  row("Bills per day", per(kb.bills, M.prev.days), per(ka.bills, M.cur.days), false, "", "", true, "day");
+  row("Conversion", kb.conversion, ka.conversion, false, "pts", "%");
+  grp("Customer feedback");
+  row("Feedback collected", kb.feedback, ka.feedback, false, "", "", false, "total");
+  row("Feedback per day", per(kb.feedback, M.prev.days), per(ka.feedback, M.cur.days), false, "", "", true, "day");
+  row("CSI", kb.csi.score, ka.csi.score, false, "pts", "%");
+  var pa = {}, pb = {};
+  ((A.scores || {}).parts || []).forEach(function(x){ pa[x.key] = x; });
+  ((B.scores || {}).parts || []).forEach(function(x){ pb[x.key] = x; });
+  Object.keys(pa).forEach(function(kk){ row("&nbsp;&nbsp;" + pa[kk].label, pb[kk] ? pb[kk].score : null, pa[kk].score, false, "pts", "%", true); });
+  row("NPS", kb.nps.score, ka.nps.score, false, "pts", "");
+  row("&nbsp;&nbsp;Promoters", kb.nps.count ? pctOf(kb.nps.promoters, kb.nps.count) : null, ka.nps.count ? pctOf(ka.nps.promoters, ka.nps.count) : null, false, "pts", "%", true);
+  row("&nbsp;&nbsp;Detractors", kb.nps.count ? pctOf(kb.nps.detractors, kb.nps.count) : null, ka.nps.count ? pctOf(ka.nps.detractors, ka.nps.count) : null, true, "pts", "%", true);
+  var va = A.voices || {}, vb = B.voices || {};
+  row("Written comments", vb.total || 0, va.total || 0, false, "", "", true, "total");
+  row("&nbsp;&nbsp;Happy comments", vb.total ? pctOf(vb.counts.happy, vb.total) : null, va.total ? pctOf(va.counts.happy, va.total) : null, false, "pts", "%", true);
+  grp("Lost customers (diverts)");
+  row("Diverts", kb.diverts, ka.diverts, true, "", "", false, "total");
+  row("Diverts per day", per(kb.diverts, M.prev.days), per(ka.diverts, M.cur.days), true, "", "", true, "day");
+  row("Divert rate (% of footfall)", kb.divert_rate, ka.divert_rate, true, "pts", "%");
+
+  /* diverts by section and by reason */
+  function cnt(list, key){ var o = {}; (list || []).forEach(function(d){ var k = d[key] || "—"; o[k] = (o[k] || 0) + 1; }); return o; }
+  function sideTable(title, ca, cb){
+    var keys = Object.keys(ca).concat(Object.keys(cb)).filter(function(k, i, arr){ return arr.indexOf(k) === i; })
+      .sort(function(x, y){ return ((ca[y] || 0) + (cb[y] || 0)) - ((ca[x] || 0) + (cb[x] || 0)); }).slice(0, 8);
+    if (!keys.length) return '<div><div class="mc-h">' + title + '</div><div class="db-empty">No diverts</div></div>';
+    return '<div><div class="mc-h">' + title + '</div><table class="mc-t"><thead><tr><th></th><th>' + esc(M.prev.name.split(" ")[0]) + '</th><th>' + esc(M.cur.name.split(" ")[0]) + '</th><th>Change</th></tr></thead><tbody>' +
+      keys.map(function(k){ return '<tr><td>' + escNT(k) + '</td><td>' + (cb[k] || 0) + '</td><td><b>' + (ca[k] || 0) + '</b></td>' + ch(ca[k] || 0, cb[k] || 0, true, "") + '</tr>'; }).join("") + '</tbody></table></div>';
+  }
+  var secA = cnt(A.diverts, "section"), secB = cnt(B.diverts, "section");
+  var reaA = cnt(A.diverts, "reason"), reaB = cnt(B.diverts, "reason");
+
+  /* talking points: two biggest wins and two biggest worries */
+  var wins = moves.filter(function(x){ return x.good; }).sort(function(a, b){ return b.size - a.size; }).slice(0, 2);
+  var worries = moves.filter(function(x){ return !x.good; }).sort(function(a, b){ return b.size - a.size; }).slice(0, 2);
+  var secUp = sameDays ? Object.keys(secA).map(function(k){ return { k: k, d: (secA[k] || 0) - (secB[k] || 0) }; }).filter(function(x){ return x.d > 0; }).sort(function(a, b){ return b.d - a.d; })[0] : null;
+
+  var h = '<section class="db-card mc-card"><div class="db-card-head"><h2>This month vs last month</h2><span class="db-hint">For the month-end staff meeting</span></div>' +
+    '<div class="mc-periods"><div><small>Last month</small><b>' + esc(M.prev.name) + '</b><span>' + esc(M.prev.sub) + '</span></div><div class="mc-vs">vs</div>' +
+    '<div class="mc-now"><small>This month</small><b>' + esc(M.cur.name) + '</b><span>' + esc(M.cur.sub) + '</span></div></div>';
+  if (!sameDays) h += '<div class="mc-note">The two periods have a different number of days (' + M.cur.days + ' and ' + M.prev.days + '), so totals are shown in grey and judged by the <b>per day</b> rows. Percentages and scores can be compared directly. The section and reason tables are totals.</div>';
+  h += '<div class="mc-talk"><div class="mc-win"><div class="mc-h">Going well</div><ul>' +
+      (wins.length ? wins.map(function(x){ return '<li><b>' + x.lbl + '</b> ' + x.txt + '</li>'; }).join("") : '<li>No clear improvement this month</li>') + '</ul></div>' +
+    '<div class="mc-worry"><div class="mc-h">Needs attention</div><ul>' +
+      (worries.length ? worries.map(function(x){ return '<li><b>' + x.lbl + '</b> ' + x.txt + '</li>'; }).join("") : '<li>Nothing got worse this month</li>') +
+      (secUp ? '<li><b>' + escNT(secUp.k) + '</b> lost ' + secUp.d + ' more customer' + (secUp.d === 1 ? '' : 's') + ' than last month</li>' : '') + '</ul></div></div>';
+  h += '<table class="mc-t mc-main"><thead><tr><th>Measure</th><th>' + esc(M.prev.name) + '</th><th>' + esc(M.cur.name) + '</th><th>Change</th></tr></thead><tbody>' + rows.join("") + '</tbody></table>';
+  h += '<div class="mc-two">' + sideTable("Diverts by section", secA, secB) + sideTable("Diverts by reason", reaA, reaB) + '</div>';
+  h += '<div class="mc-foot">▲▼ in olive = better, in maroon = worse. CSI and NPS targets: ' + ((A.scores||{}).target||{csi:80}).csi + '% and ' + ((A.scores||{}).target||{nps:95}).nps + '.</div></section>';
+  return h;
+}
+function dashPdf(){
+  if (!DASH.data || _pdfBusy) return;
+  _pdfBusy = true;
+  var btn = document.querySelector(".db-pdf-btn"); if (btn){ btn.disabled = true; btn.textContent = "Preparing PDF…"; }
+  var M = pdfMonths(DASH.data.today);
+  Promise.all([
+    apiPost({ action: "get_insights", from: dkToDMY(M.cur.f),  to: dkToDMY(M.cur.t) }),
+    apiPost({ action: "get_insights", from: dkToDMY(M.prev.f), to: dkToDMY(M.prev.t) })
+  ]).then(function(r){
+    if (!r[0].ok || !r[1].ok) throw new Error((r[0].error || r[1].error) || "Could not load the months");
+    return monthCompareHtml(M, r[0], r[1]);
+  }).catch(function(e){
+    toast("Month comparison left out", esc(String(e && e.message || e)), "error");
+    return "";
+  }).then(function(mc){
+    _pdfBusy = false;
+    if (btn){ btn.disabled = false; btn.textContent = "⬇ Download PDF"; }
+    var head = document.querySelector(".pdf-head");
+    var old = document.getElementById("pdfMonth"); if (old) old.remove();
+    if (mc && head){ var d = document.createElement("div"); d.id = "pdfMonth"; d.className = "db-print-only"; d.innerHTML = mc; head.parentNode.insertBefore(d, head.nextSibling); }
+    /* expand every customer comment for the PDF */
+    _pdfSaved = { mood: VO.mood, theme: VO.theme, q: VO.q, sort: VO.sort, shown: VO.shown, title: document.title };
+    VO.mood = ""; VO.theme = ""; VO.q = ""; VO.sort = "new"; VO.shown = 100000; voRender();
+    var co = String(DASH.data.company || "MPS Silks").replace(/[^A-Za-z0-9 ._-]+/g, " ").trim();
+    document.title = co + " Month-end report " + M.cur.name;
+    dashBalance();
+    toast("Save as PDF", "In the print window choose <b>Save as PDF</b>, paper A4. Untick “Headers and footers”.", "success");
+    setTimeout(function(){ window.print(); }, 300);
+  });
+}
+function dashPdfDone(){
+  if (!_pdfSaved) return;
+  var mc = document.getElementById("pdfMonth"); if (mc) mc.remove();
+  VO.mood = _pdfSaved.mood; VO.theme = _pdfSaved.theme; VO.q = _pdfSaved.q; VO.sort = _pdfSaved.sort; VO.shown = _pdfSaved.shown;
+  document.title = _pdfSaved.title; _pdfSaved = null; voRender(); dashBalance();
+}
+window.addEventListener("afterprint", function(){ setTimeout(dashPdfDone, 100); });
 /* ---------- CSI & NPS highlight ---------- */
 function scRing(frac, label, sub, color){
   frac = Math.max(0, Math.min(1, frac || 0));
