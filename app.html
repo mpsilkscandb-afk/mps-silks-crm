@@ -457,14 +457,69 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-statuslegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--ink-60);margin-top:6px}
 .db-ctl-sm select,.db-ctl-sm input{min-height:34px;padding:6px 8px;font-size:12px}
 .db-staff-range{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px}
-.db-voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.db-vh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
-.db-vh.good{color:var(--green)}.db-vh.bad{color:#A32E22}
-.db-voice{background:var(--surface);border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.db-voices>div:first-child .db-voice{background:#EEF7EE}
-.db-voices>div:last-child .db-voice{background:var(--crimson-l)}
-.db-vtext{font-size:13px;line-height:1.5;color:var(--ink)}
-.db-vmeta{font-size:11px;color:var(--ink-60);margin-top:4px}
+.sc-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sc-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 22px;align-items:start}
+.sc-card .db-card-head{grid-column:1/-1;margin-bottom:2px}
+.sc-gauge{display:flex;flex-direction:column;align-items:center;gap:8px}
+.sc-gauge svg{display:block}
+.sc-target{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;text-align:center}
+.sc-target.met{background:#E5E9D2;color:#4B5726}.sc-target.miss{background:var(--amber-l);color:var(--amber-d)}.sc-target.na{background:var(--surface);color:var(--ink-60)}
+.sc-delta{font-size:12px}
+.sc-q{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;gap:4px 10px;align-items:baseline;font-size:12.5px;margin-bottom:11px}
+.sc-q .sc-bar{grid-column:1/-1;order:9}
+.sc-q .lbl{color:var(--ink);font-weight:500}.sc-q .lbl small{display:inline-block;margin-left:6px;font-size:10.5px;color:var(--amber-d);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sc-bar{height:10px;border-radius:5px;background:#EFE6E9;overflow:hidden;display:flex}
+.sc-bar i{display:block;height:100%}
+.sc-q b{text-align:right;font-size:14px;color:var(--navy)}
+.sc-q .d{font-size:11px;text-align:right;white-space:nowrap}
+.sc-split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#EFE6E9;margin:2px 0 10px}
+.sc-split i{display:block;height:100%}
+.sc-leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sc-leg div{border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:11px;color:var(--ink-60)}
+.sc-leg b{display:block;font-size:18px;color:var(--ink);font-weight:600}
+.sc-leg span{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.sc-trend{grid-column:1/-1;border-top:1px solid var(--border);padding-top:10px;margin-top:2px}
+.sc-trend-h{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-60);margin-bottom:4px}
+.sc-trend svg{width:100%;height:54px;display:block}
+.sc-foot{grid-column:1/-1;font-size:11px;color:var(--ink-60)}
+@media(max-width:980px){.sc-row{grid-template-columns:1fr}}
+@media(max-width:560px){.sc-card{grid-template-columns:1fr}}
+.vo-mood{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--surface);margin:2px 0 8px}
+.vo-mood button{border:0;padding:0;cursor:pointer;min-width:4px}
+.vo-mood .happy{background:#6B7A3A}.vo-mood .neutral{background:#C9A86A}.vo-mood .unhappy{background:#8E3B55}
+.vo-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.vo-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;color:var(--ink);
+  font-family:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
+.vo-pill i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.vo-pill small{font-weight:500;color:var(--ink-60)}
+.vo-pill.on{background:var(--navy);border-color:var(--navy);color:#fff}.vo-pill.on small{color:#F3DDB0}
+.vo-sub{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-60);margin:4px 0 6px}
+.vo-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-bottom:12px}
+.vo-theme{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;text-align:left;border:1px solid var(--border);
+  background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.vo-theme:hover{border-color:var(--gold)}.vo-theme.on{border-color:var(--navy);background:var(--navy-l)}
+.vo-theme b{font-size:12px;font-weight:600}.vo-theme span{font-size:12px;font-weight:700;color:var(--navy)}
+.vo-tbar{grid-column:1/-1;display:flex;height:5px;border-radius:3px;overflow:hidden;background:#E9E3D6}
+.vo-tbar .h{background:#6B7A3A}.vo-tbar .u{background:#8E3B55}
+.vo-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.vo-tools input{flex:1 1 180px;min-width:0;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:13px}
+.vo-tools select{border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:13px;background:#fff}
+.vo-clear{background:none;border:0;color:var(--gold-d);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline}
+.vo-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.vo-item{border:1px solid var(--border);border-radius:12px;padding:11px 12px;background:#fff;display:flex;flex-direction:column;gap:7px}
+.vo-item.unhappy{background:var(--navy-l);border-color:#E6CCD4}.vo-item.happy{background:#F5F6EC;border-color:#DDE1C8}
+.vo-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+.vo-tag{font-weight:700;padding:2px 8px;border-radius:999px;font-size:11px}
+.vo-tag.happy{background:#E5E9D2;color:#4B5726}.vo-tag.unhappy{background:#EED7DE;color:#6E2338}.vo-tag.neutral{background:#F6ECD6;color:#7A5A1F}
+.vo-stars{color:var(--gold);letter-spacing:1px;font-size:12px}.vo-stars s{color:#D9D2C4;text-decoration:none}
+.vo-text{font-size:13px;line-height:1.5;color:var(--ink)}
+.vo-text mark{background:#FBE7A6;color:inherit;border-radius:2px}
+.vo-chips{display:flex;flex-wrap:wrap;gap:4px}
+.vo-chip{font-size:10.5px;font-weight:600;color:var(--navy);background:var(--navy-l);padding:2px 7px;border-radius:999px}
+.vo-meta{font-size:11px;color:var(--ink-60);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.vo-meta a{color:var(--navy);font-weight:600}
+.vo-done{color:#4B5726;font-weight:600}
+.vo-more{display:block;margin:12px auto 0;background:#fff;border:1px solid var(--navy);color:var(--navy);font-family:inherit;font-size:12px;font-weight:600;padding:7px 16px;border-radius:999px;cursor:pointer}
 .db-peak{display:flex;align-items:stretch;gap:4px;height:150px;padding-top:4px}
 .db-pk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;font-size:10px}
 .db-pk b{font-size:10px;color:var(--ink-60);font-weight:600;margin-bottom:3px}
@@ -1673,6 +1728,9 @@ function paintDashboard(){
   h += kpiCell("Divert rate", k.divert_rate!==null?k.divert_rate+"%":"—", deltaHtml(k.divert_rate,p.divert_rate,true,true));
   h += '</div>';
 
+  /* Customer scores — CSI & NPS highlighted */
+  h += scoresBandHtml(k, p, D.scores);
+
   /* Main + side */
   h += '<div class="db-cols"><div class="db-main">';
 
@@ -1725,21 +1783,8 @@ function paintDashboard(){
   }
 
   /* Trend */
-  h += '<section class="db-card"><div class="db-card-head"><h2>Divert trend'+(sec?' — '+escNT(sec):'')+'</h2><span class="db-hint">Bars: diverts per day · Line: divert rate % of footfall</span></div>' +
+  h += '<section class="db-card" id="dbTrend"><div class="db-card-head"><h2>Divert trend'+(sec?' — '+escNT(sec):'')+'</h2><span class="db-hint">Bars: diverts per day · Line: divert rate % of footfall</span></div>' +
        trendSvg(rows, D.footfall_daily) + '</section>';
-
-  /* Customer comments */
-  var V = D.voices || {praise:[],concerns:[],total:0};
-  h += '<section class="db-card"><div class="db-card-head"><h2>What customers said</h2><span class="db-hint">'+V.total+' written comments · store level</span></div>';
-  if(!V.praise.length && !V.concerns.length) h += '<div class="db-empty">No written comments in this period</div>';
-  else {
-    h += '<div class="db-voices"><div><div class="db-vh good">Praise</div>' +
-      (V.praise.length ? V.praise.map(voiceHtml).join("") : '<div class="db-empty">None yet</div>') +
-      '</div><div><div class="db-vh bad">Concerns</div>' +
-      (V.concerns.length ? V.concerns.map(voiceHtml).join("") : '<div class="db-empty">No concerns written</div>') +
-      '</div></div>';
-  }
-  h += '</section>';
 
   h += '</div><div class="db-side">';
 
@@ -1753,7 +1798,7 @@ function paintDashboard(){
   if(!ceTotal) h += '<div class="db-empty">No customer birthdays or anniversaries today</div>';
   else {
     h += celebGroup("🎂", "Birthday", "Birthdays", CE.birthdays, 0) + celebGroup("💍", "Wedding anniversary", "Wedding anniversaries", CE.anniversaries, CE.birthdays.length);
-    h += '<div class="db-foot">From the date of birth and anniversary given in feedback. <b>WhatsApp</b> opens the wish message; <b>Card</b> shares or downloads the greeting card (JPEG).</div>';
+    h += '<div class="db-foot">From the date of birth and anniversary given in feedback. <b>WhatsApp</b> opens the wish message; <b>Card</b> shares or downloads the greeting card. <b>Download all cards</b> saves every card as a separate JPEG.</div>';
   }
   h += '</section>';
 
@@ -1788,6 +1833,14 @@ function paintDashboard(){
   h += '</section>';
 
   h += '</div></div>'; // side, cols
+  h += '<div id="dbTrendSlot" style="display:contents"></div>';
+
+  /* Customer comments — interactive */
+  VO.data = D.voices && D.voices.list ? D.voices : {total:0,counts:{happy:0,neutral:0,unhappy:0},themes:[],list:[]};
+  VO.shown = 6;
+  if (VO.theme && !VO.data.themes.some(function(t){ return t.key===VO.theme; })) VO.theme = "";
+  h += '<section class="db-card" id="voCard">' + voiceSectionHtml() + '</section>';
+
   /* Day End Report */
   if(canDER){
     h += '<section class="db-card db-der" style="margin-top:0"><div class="db-card-head"><h2>Day End Report</h2></div>' +
@@ -1800,6 +1853,7 @@ function paintDashboard(){
   h += '<div class="db-note">Section filter applies to the divert panels. KPIs, celebrations, peak hours and feedback cards are always for the whole store.</div>';
   h += '</div>';
   document.getElementById("content").innerHTML = h;
+  dashBalance();
 }
 
 function dashDateKey(){ var p=String(dashDate||dateKeyIST()).split("/"); return p[2]+"-"+p[1]+"-"+p[0]; }
@@ -1937,39 +1991,210 @@ function sendCard(i, btn){
   }).catch(function(e){ toast("Could not make the card", esc(String(e && e.message || e)), "error"); })
     .then(function(){ if (btn) btn.disabled = false; });
 }
-function loadJSZip(){
-  if (window.JSZip) return Promise.resolve(window.JSZip);
-  return new Promise(function(res, rej){
-    var s = document.createElement("script");
-    s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-    s.onload = function(){ res(window.JSZip); }; s.onerror = function(){ rej(new Error("Could not load the zip tool. Check the internet connection.")); };
-    document.head.appendChild(s);
-  });
-}
 function downloadAllCards(){
   var list = CELEB.list; if (!list.length) return;
   var btn = document.getElementById("celebAll"); if (btn){ btn.disabled = true; btn.textContent = "Preparing…"; }
-  var d = CELEB.day.split("-"), stamp = d.length === 3 ? d[2] + "-" + d[1] + "-" + d[0] : CELEB.day;
-  loadJSZip().then(function(JSZip){
-    var zip = new JSZip(), used = {};
-    return list.reduce(function(p, c){
-      return p.then(function(){ return drawCard(c, c.type).then(function(b){
-        var n = cardFileName(c), base = n.replace(/\.jpg$/, ""), k = 2;
-        while (used[n]) n = base + " (" + (k++) + ").jpg";
-        used[n] = true; zip.file(n, b);
-      }); });
-    }, Promise.resolve()).then(function(){ return zip.generateAsync({ type: "blob" }); });
-  }).then(function(z){
-    saveBlob(z, "MPS Silks wishes " + stamp + ".zip");
-    toast("Cards downloaded", list.length + " JPEG card" + (list.length === 1 ? "" : "s") + " in one zip", "success");
+  var used = {}, done = 0;
+  list.reduce(function(p, c){
+    return p.then(function(){ return drawCard(c, c.type); }).then(function(b){
+      var n = cardFileName(c), base = n.replace(/\.jpg$/, ""), k = 2;
+      while (used[n]) n = base + " (" + (k++) + ").jpg";
+      used[n] = true; saveBlob(b, n); done++;
+      if (btn) btn.textContent = "Downloading " + done + " of " + list.length + "…";
+      return new Promise(function(r){ setTimeout(r, 450); });          // Chrome needs a gap between files
+    });
+  }, Promise.resolve()).then(function(){
+    toast("Cards downloaded", done + " separate JPEG card" + (done === 1 ? "" : "s") + ". If Chrome asks, choose Allow for multiple downloads.", "success");
   }).catch(function(e){ toast("Could not make the cards", esc(String(e && e.message || e)), "error"); })
     .then(function(){ if (btn){ btn.disabled = false; btn.textContent = "Download all cards"; } });
 }
 function hourShort(h){ var x=h%12||12; return x+(h>=12?"p":"a"); }
-function voiceHtml(v){
-  return '<div class="db-voice"><div class="db-vtext">'+escNT(v.text)+'</div>' +
-    '<div class="db-vmeta">'+(v.area?escNT(v.area)+' · ':'')+(v.day?dkLabel(v.day):'')+(v.by?' · '+escNT(v.by):'')+'</div></div>';
+/* ---------- CSI & NPS highlight ---------- */
+function scRing(frac, label, sub, color){
+  frac = Math.max(0, Math.min(1, frac || 0));
+  var r = 56, c = 2 * Math.PI * r;
+  return '<svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="'+esc(label+' '+sub)+'">' +
+    '<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="#EFE6E9" stroke-width="12"></circle>' +
+    '<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(c*frac).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 70 70)"></circle>' +
+    '<text x="70" y="72" text-anchor="middle" font-family="DM Serif Display, serif" font-size="36" fill="#4A1426">'+label+'</text>' +
+    '<text x="70" y="94" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" fill="#7A6E72">'+sub+'</text></svg>';
 }
+function scTarget(v, t, unit){
+  if (v === null || v === undefined) return '<div class="sc-target na">No ratings yet</div>';
+  return v >= t ? '<div class="sc-target met">Target '+t+unit+' met</div>'
+                : '<div class="sc-target miss">Target '+t+unit+' · '+(t - v)+' pts short</div>';
+}
+function scSpark(trend, field, lo, hi, target){
+  var pts = trend.filter(function(x){ return x[field] !== null && x[field] !== undefined; });
+  if (pts.length < 2) return '<div class="db-empty" style="padding:8px 0">Not enough days with ratings to draw a trend</div>';
+  var W = 300, H = 54, n = trend.length;
+  function X(i){ return n > 1 ? 4 + i * (W - 8) / (n - 1) : W / 2; }
+  function Y(v){ return H - 4 - (v - lo) / (hi - lo) * (H - 8); }
+  var line = trend.map(function(x, i){ return x[field] === null || x[field] === undefined ? null : X(i).toFixed(1)+","+Y(x[field]).toFixed(1); }).filter(Boolean).join(" ");
+  var ty = Y(target).toFixed(1);
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">' +
+    '<line x1="0" x2="'+W+'" y1="'+ty+'" y2="'+ty+'" stroke="#A8742E" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></line>' +
+    '<polyline points="'+line+'" fill="none" stroke="#4A1426" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline></svg>';
+}
+function scDelta(cur, prev){
+  if (cur === null || prev === null || prev === undefined) return '<span class="d" style="color:var(--ink-60)">—</span>';
+  var d = cur - prev;
+  return '<span class="d" style="color:'+(d>0?'var(--green)':d<0?'var(--crimson)':'var(--ink-60)')+'">'+(d>0?'▲ ':d<0?'▼ ':'')+Math.abs(d)+' pts</span>';
+}
+function scoresBandHtml(k, p, SC){
+  SC = SC || { parts: [], trend: [], target: { csi: 80, nps: 95 } };
+  var T = SC.target, csi = k.csi.score, nps = k.nps.score, N = k.nps;
+  var parts = (SC.parts || []).filter(function(x){ return x.n; });
+  var weakest = parts.length ? parts.reduce(function(a, b){ return b.score < a.score ? b : a; }) : null;
+  var csiC = csi === null ? "#B9AEB2" : csi >= T.csi ? "#6B7A3A" : "#4A1426";
+  var h = '<div class="sc-row">';
+  /* CSI */
+  h += '<section class="db-card sc-card"><div class="db-card-head"><h2>CSI — Customer Satisfaction</h2><span class="db-hint">'+(k.csi.count||0)+' rated feedback · '+scDeltaTxt(csi, p.csi.score)+'</span></div>' +
+    '<div class="sc-gauge">' + scRing(csi === null ? 0 : csi / 100, csi === null ? "—" : csi + "%", "CSI score", csiC) + scTarget(csi, T.csi, "%") + '</div><div>';
+  if (!parts.length) h += '<div class="db-empty">No rated feedback in this period</div>';
+  parts.forEach(function(x){
+    var tip = x.options.map(function(o, i){ return o + ": " + x.dist[i]; }).join(" · ");
+    h += '<div class="sc-q" title="'+esc(tip)+'"><div class="lbl">'+x.label+(weakest && weakest.key === x.key && parts.length > 1 ? '<small>Focus here</small>' : '')+'</div>' +
+      '<div class="sc-bar"><i style="width:'+x.score+'%;background:'+(x.score >= T.csi ? '#6B7A3A' : '#4A1426')+'"></i></div><b>'+x.score+'%</b>'+scDelta(x.score, x.prev)+'</div>';
+  });
+  h += '</div><div class="sc-trend"><div class="sc-trend-h"><span>CSI day by day</span><span>- - target '+T.csi+'%</span></div>' + scSpark(SC.trend || [], "csi", csiLo(SC.trend || [], T.csi), 100, T.csi) + '</div>' +
+    '<div class="sc-foot">Score of overall experience, staff, variety and pricing answers (4 points each). Hover a row to see the answers.</div></section>';
+  /* NPS */
+  var tot = N.count || 0;
+  var npsC = nps === null ? "#B9AEB2" : nps >= T.nps ? "#6B7A3A" : "#4A1426";
+  h += '<section class="db-card sc-card"><div class="db-card-head"><h2>NPS — Will they come back?</h2><span class="db-hint">'+tot+' answered · '+scDeltaTxt(nps, p.nps.score)+'</span></div>' +
+    '<div class="sc-gauge">' + scRing(nps === null ? 0 : (nps + 100) / 200, nps === null ? "—" : String(nps), "NPS score", npsC) + scTarget(nps, T.nps, "") + '</div><div>';
+  if (!tot) h += '<div class="db-empty">No "visit again" answers in this period</div>';
+  else {
+    var seg = [["Promoters", N.promoters, "#6B7A3A", "Definitely Yes / Yes"], ["Passives", N.passives, "#C9A86A", "Maybe"], ["Detractors", N.detractors, "#8E3B55", "No"]];
+    h += '<div class="sc-split" role="img" aria-label="Promoters '+N.promoters+', passives '+N.passives+', detractors '+N.detractors+'">' +
+      seg.map(function(sg){ return sg[1] ? '<i style="flex:'+sg[1]+';background:'+sg[2]+'" title="'+sg[0]+': '+sg[1]+'"></i>' : ''; }).join("") + '</div>' +
+      '<div class="sc-leg">' + seg.map(function(sg){
+        return '<div><span style="background:'+sg[2]+'"></span>'+sg[0]+'<b>'+sg[1]+' <small style="font-size:12px;color:var(--ink-60);font-weight:500">'+pctOf(sg[1], tot)+'%</small></b>'+sg[3]+'</div>';
+      }).join("") + '</div>' +
+      '<div style="font-size:12px;color:var(--ink);line-height:1.5">NPS = '+pctOf(N.promoters, tot)+'% promoters − '+pctOf(N.detractors, tot)+'% detractors' +
+      (N.detractors ? '. <b>'+N.detractors+' customer'+(N.detractors===1?'':'s')+'</b> said they won\'t come back. Their comments are under <b>Unhappy</b> in What customers said.' : '. Nobody said they won\'t come back.') + '</div>';
+  }
+  h += '</div><div class="sc-trend"><div class="sc-trend-h"><span>NPS day by day (scale −100 to 100)</span><span>- - target '+T.nps+'</span></div>' + scSpark(SC.trend || [], "nps", -100, 100, T.nps) + '</div>' +
+    '<div class="sc-foot">From the "visit again" question. Targets are the same as the Day End Report.</div></section>';
+  return h + '</div>';
+}
+function csiLo(tr, t){
+  var v = tr.map(function(x){ return x.csi; }).filter(function(x){ return x !== null && x !== undefined; });
+  return Math.max(0, Math.floor((Math.min.apply(null, v.concat([t])) - 10) / 10) * 10);
+}
+/* Keeps the two dashboard columns about the same height: the Divert trend card
+   sits in the left column, or full width under both columns, whichever is more even. */
+function dashBalance(){
+  var tr = document.getElementById("dbTrend"), slot = document.getElementById("dbTrendSlot");
+  var main = document.querySelector(".db-main"), side = document.querySelector(".db-side");
+  if (!tr || !slot || !main || !side) return;
+  if (tr.parentNode !== main) main.appendChild(tr);                 // start from the default place
+  if (window.innerWidth <= 1100) return;                            // columns are stacked
+  var mh = main.offsetHeight, sh = side.offsetHeight, th = tr.offsetHeight + 16;
+  if (Math.abs(mh - th - sh) < Math.abs(mh - sh)) slot.appendChild(tr);
+}
+var _dbBalT = null;
+window.addEventListener("resize", function(){ clearTimeout(_dbBalT); _dbBalT = setTimeout(dashBalance, 200); });
+function scDeltaTxt(cur, prev){
+  if (cur === null || prev === null || prev === undefined) return 'no earlier data';
+  var d = cur - prev;
+  return d === 0 ? 'same as previous period' : (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + ' pts vs previous period';
+}
+/* ---------- What customers said ---------- */
+var VO = { data:null, mood:"", theme:"", q:"", sort:"new", shown:6 };
+var VO_MOODS = [["happy","Happy","#6B7A3A"],["neutral","Neutral","#C9A86A"],["unhappy","Unhappy","#8E3B55"]];
+function voFiltered(){
+  var q = VO.q.trim().toLowerCase();
+  var L = VO.data.list.filter(function(v){
+    if (VO.mood && v.mood !== VO.mood) return false;
+    if (VO.theme && v.themes.indexOf(VO.theme) === -1) return false;
+    if (q && (v.text + " " + v.name + " " + v.area + " " + v.by).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  if (VO.sort === "low") L = L.slice().sort(function(a,b){ return (a.stars||9) - (b.stars||9); });
+  else if (VO.sort === "long") L = L.slice().sort(function(a,b){ return b.text.length - a.text.length; });
+  return L;
+}
+function voMark(text){
+  var t = esc(text), q = VO.q.trim();
+  if (q.length >= 2){
+    var safe = esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    t = t.replace(new RegExp("(" + safe + ")", "gi"), "<mark>$1</mark>");
+  }
+  return '<span class="notranslate" translate="no">' + t + '</span>';
+}
+function voiceSectionHtml(){
+  var V = VO.data, C = V.counts, tot = V.total;
+  var h = '<div class="db-card-head"><h2>What customers said</h2><span class="db-hint">' + tot + ' written comment' + (tot===1?'':'s') +
+          (tot ? ' · ' + pctOf(C.happy, tot) + '% happy' : '') + ' · store level</span></div>';
+  if (!tot) return h + '<div class="db-empty">No written comments in this period</div>';
+  /* mood bar + filters */
+  h += '<div class="vo-mood" role="group" aria-label="Comments by mood">' + VO_MOODS.map(function(m){
+    return C[m[0]] ? '<button type="button" class="'+m[0]+'" style="flex:'+C[m[0]]+'" title="'+m[1]+': '+C[m[0]]+'" aria-label="Show '+m[1]+' comments" onclick="voSet(\'mood\',\''+m[0]+'\')"></button>' : '';
+  }).join("") + '</div>';
+  h += '<div class="vo-legend"><button type="button" class="vo-pill'+(VO.mood?'':' on')+'" onclick="voSet(\'mood\',\'\')">All <small>'+tot+'</small></button>' +
+    VO_MOODS.map(function(m){
+      return '<button type="button" class="vo-pill'+(VO.mood===m[0]?' on':'')+'" onclick="voSet(\'mood\',\''+m[0]+'\')"><i style="background:'+m[2]+'"></i>'+m[1]+
+             ' <small>'+C[m[0]]+' · '+pctOf(C[m[0]], tot)+'%</small></button>';
+    }).join("") + '</div>';
+  /* topics */
+  if (V.themes.length){
+    h += '<div class="vo-sub">What they talk about <span style="text-transform:none;letter-spacing:0;font-weight:500">· tap a topic to read those comments</span></div><div class="vo-themes">' +
+      V.themes.map(function(t){
+        var hp = pctOf(t.happy, t.count), up = pctOf(t.unhappy, t.count);
+        return '<button type="button" class="vo-theme'+(VO.theme===t.key?' on':'')+'" onclick="voSet(\'theme\',\''+t.key+'\')" title="'+t.happy+' happy · '+t.unhappy+' unhappy">' +
+          '<b>'+t.label+'</b><span>'+t.count+'</span>' +
+          '<div class="vo-tbar" aria-hidden="true"><div class="h" style="width:'+hp+'%"></div><div style="flex:1"></div><div class="u" style="width:'+up+'%"></div></div>' +
+          '<small style="grid-column:1/-1;font-size:11px;color:var(--ink-60)">'+(t.unhappy ? t.unhappy+' unhappy' : 'No complaints')+(t.happy?' · '+t.happy+' happy':'')+'</small></button>';
+      }).join("") + '</div>';
+  }
+  /* search + sort */
+  var L = voFiltered();
+  h += '<div class="vo-tools"><input type="search" id="voQ" placeholder="Search comments, name, area…" value="'+esc(VO.q)+'" oninput="voSearch(this.value)" aria-label="Search comments">' +
+    '<select onchange="voSet(\'sort\',this.value)" aria-label="Sort comments">' +
+      '<option value="new"'+(VO.sort==="new"?' selected':'')+'>Newest first</option>' +
+      '<option value="low"'+(VO.sort==="low"?' selected':'')+'>Lowest rating first</option>' +
+      '<option value="long"'+(VO.sort==="long"?' selected':'')+'>Most detailed first</option></select>' +
+    (VO.mood||VO.theme||VO.q ? '<button type="button" class="vo-clear" onclick="voClear()">Clear filters</button>' : '') + '</div>';
+  h += '<div id="voList">' + voListHtml(L) + '</div>';
+  return h;
+}
+function voListHtml(L){
+  if (!L.length) return '<div class="db-empty">No comments match. Try another filter.</div>';
+  var TL = {}; (VO.data.themes||[]).forEach(function(t){ TL[t.key]=t.label; });
+  var moodLbl = {happy:"Happy",neutral:"Neutral",unhappy:"Unhappy"};
+  var h = '<div class="vo-sub">' + L.length + ' comment' + (L.length===1?'':'s') + (VO.mood||VO.theme||VO.q?' match':'') + '</div><div class="vo-list">' +
+    L.slice(0, VO.shown).map(function(v){
+      var stars = v.stars ? '<span class="vo-stars" title="Overall: '+esc(v.overall)+'" aria-label="Overall '+v.stars+' of 4">' + "★★★★".slice(0,v.stars) + '<s>' + "★★★★".slice(0,4-v.stars) + '</s></span>' : '';
+      return '<div class="vo-item '+v.mood+'"><div class="vo-top"><span class="vo-tag '+v.mood+'">'+moodLbl[v.mood]+'</span>'+stars+'</div>' +
+        '<div class="vo-text">'+voMark(v.text)+'</div>' +
+        (v.themes.length ? '<div class="vo-chips">'+v.themes.map(function(k){ return '<span class="vo-chip">'+(TL[k]||k)+'</span>'; }).join("")+'</div>' : '') +
+        '<div class="vo-meta">' + (v.name ? '<b class="notranslate" translate="no" style="color:var(--ink)">'+esc(v.name)+'</b>' : '') +
+          (v.area ? '<span>'+escNT(v.area)+'</span>' : '') + (v.day ? '<span>'+dkLabel(v.day)+(v.time?' '+esc(v.time):'')+'</span>' : '') +
+          (v.by ? '<span>by '+escNT(v.by)+'</span>' : '') +
+          (v.visit ? '<span>Visit again: '+esc(v.visit)+'</span>' : '') +
+          (v.mood==="unhappy" && v.mobile ? (v.action ? '<span class="vo-done">✓ '+escNT(v.action)+'</span>' : '<a href="tel:'+esc(v.mobile)+'">Call '+esc(v.mobile)+'</a>') : '') +
+        '</div></div>';
+    }).join("") + '</div>';
+  if (L.length > VO.shown) h += '<button type="button" class="vo-more" onclick="voMore()">Show '+Math.min(12, L.length-VO.shown)+' more of '+(L.length-VO.shown)+'</button>';
+  return h;
+}
+function voRender(keepFocus){
+  var el = document.getElementById("voCard"); if (!el) return;
+  el.innerHTML = voiceSectionHtml();
+  if (keepFocus){ var q = document.getElementById("voQ"); if (q){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+}
+function voSet(k, v){
+  if ((k==="mood" || k==="theme") && VO[k] === v && v) v = "";       // tap again to turn off
+  VO[k] = v; VO.shown = 6; voRender();
+}
+var _voT = null;
+function voSearch(v){ VO.q = v; VO.shown = 6; clearTimeout(_voT); _voT = setTimeout(function(){
+  var el = document.getElementById("voList"); if (el) el.innerHTML = voListHtml(voFiltered());
+  var c = document.querySelector("#voCard .vo-clear"); if (!c && VO.q) voRender(true); }, 200); }
+function voClear(){ VO.mood = ""; VO.theme = ""; VO.q = ""; VO.shown = 6; voRender(); }
+function voMore(){ VO.shown += 12; var el = document.getElementById("voList"); if (el) el.innerHTML = voListHtml(voFiltered()); }
 function healthBox(l,v,cls){ return '<div class="db-hbox '+cls+'"><div>'+l+'</div><b>'+v+'</b></div>'; }
 function heatCell(n,max){
   if(!n) return '<td class="h0">0</td>';
