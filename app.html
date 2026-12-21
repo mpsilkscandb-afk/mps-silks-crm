@@ -602,6 +602,7 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-years{color:var(--ink-60);font-weight:500}
 .db-wa{flex-shrink:0;background:#1E7A3C;color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;text-decoration:none}
 .db-wa:hover{background:#17602F}
+button.db-wa{border:0;cursor:pointer;font-family:inherit}button.db-wa:disabled{opacity:.6;cursor:wait}
 .db-cbtns{display:flex;gap:6px;flex-shrink:0}
 .db-card-btn{background:#fff;color:var(--navy);border:1px solid var(--navy);font-family:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
 .db-card-btn:hover{background:var(--navy);color:#fff}.db-card-btn:disabled{opacity:.6;cursor:wait}
@@ -1860,6 +1861,7 @@ function paintDashboard(){
   /* Today's celebrations — birthdays and anniversaries */
   var CE = D.celebrations || {birthdays:[],anniversaries:[]};
   var ceTotal = CE.birthdays.length + CE.anniversaries.length;
+  if (ceTotal) cardAssets();
   CELEB = { day: todayK, list: CE.birthdays.map(function(c){return Object.assign({type:"b"},c);})
                        .concat(CE.anniversaries.map(function(c){return Object.assign({type:"a"},c);})) };
   h += '<section class="db-card" id="dbCeleb"><div class="db-card-head"><h2>Today\'s celebrations</h2><span class="db-hint">'+dkLabel(todayK)+' · '+ceTotal+' customer'+(ceTotal===1?'':'s')+'</span>' +
@@ -1867,7 +1869,7 @@ function paintDashboard(){
   if(!ceTotal) h += '<div class="db-empty">No customer birthdays or anniversaries today</div>';
   else {
     h += celebGroup("🎂", "Birthday", "Birthdays", CE.birthdays, 0) + celebGroup("💍", "Wedding anniversary", "Wedding anniversaries", CE.anniversaries, CE.birthdays.length);
-    h += '<div class="db-foot">From the date of birth and anniversary given in feedback. <b>WhatsApp</b> opens the wish message; <b>Card</b> shares or downloads the greeting card. <b>Download all cards</b> saves every card as a separate JPEG.</div>';
+    h += '<div class="db-foot">From the date of birth and anniversary given in feedback. <b>WhatsApp + card</b> copies the greeting card and opens the chat with the wish typed in: press <b>Ctrl+V</b> to attach the card, then Send. On a phone it sends both together. <b>Card</b> only downloads the card. <b>Download all cards</b> saves every card as a separate JPEG.</div>';
   }
   h += '</section>';
 
@@ -1954,23 +1956,25 @@ function celebGroup(icon, label, plural, list, base){
         '<div class="db-call-meta">'+(c.area?escNT(c.area):'')+
         (c.mobile?(c.area?' · ':'')+'<a href="tel:'+esc(c.mobile)+'">'+escNT(c.mobile)+'</a>':'')+'</div></div>' +
         '<div class="db-cbtns"><button type="button" class="db-card-btn" onclick="sendCard('+(base+i)+', this)" aria-label="Greeting card for '+esc(c.name||"customer")+'">Card</button>' +
-        (wa.length===10 ? '<a class="db-wa" href="https://wa.me/91'+wa+'?text='+encodeURIComponent(wishText(c, type))+'" target="_blank" rel="noopener" aria-label="WhatsApp '+esc(c.name||"customer")+'">WhatsApp</a>' : '') + '</div>' +
+        (wa.length===10 ? '<button type="button" class="db-wa" onclick="sendWish('+(base+i)+', this)" aria-label="Send card and wish on WhatsApp to '+esc(c.name||"customer")+'">WhatsApp + card</button>' : '') + '</div>' +
       '</div>';
     }).join("") + '</div>';
 }
 /* ---------- Greeting cards (Zari Border design) ---------- */
 var CELEB = { day: "", list: [] };
 function wishText(c, type){
-  var n = String(c.name || "").trim() || "Valued Customer";
-  if (type === "b") return "🎉 *Happy Birthday, " + n + "!* 🎂\n\n" +
+  /* Plain text only: WhatsApp on Windows shows emojis sent through a chat link as "?" boxes */
+  var n = String(c.name || "").trim();
+  var hi = n ? ", " + n : "";
+  if (type === "b") return "*Happy Birthday" + hi + "!*\n\n" +
     "All of us at *MPS Silks* wish you a year filled with joy, good health and beautiful moments.\n\n" +
-    "Your birthday deserves something special, so we'd love to welcome you at MPS Silks this week. Come in and choose something lovely for yourself. Our team will be happy to help you. ✨\n\n" +
-    "With warm wishes,\n*Team MPS Silks, KGF* 💐";
-  return "💐 *Happy Wedding Anniversary, " + n + "!* 💍\n\n" +
+    "Your birthday deserves something special, so we'd love to welcome you at MPS Silks this week. Come in and choose something lovely for yourself. Our team will be happy to help you.\n\n" +
+    "With warm wishes,\n*Team MPS Silks, KGF*";
+  return "*Happy Wedding Anniversary" + hi + "!*\n\n" +
     (c.years ? "*" + c.years + " beautiful years* together. " : "") +
     "Wishing you both endless love, happiness and many more wonderful years ahead.\n\n" +
-    "Make this anniversary memorable with something special from *MPS Silks*. Visit us with your family, and we'll be delighted to help you celebrate. ✨\n\n" +
-    "With love,\n*Team MPS Silks, KGF* 🌸";
+    "Make this anniversary memorable with something special from *MPS Silks*. Visit us with your family, and we'll be delighted to help you celebrate.\n\n" +
+    "With love,\n*Team MPS Silks, KGF*";
 }
 var _cardLogo = null, _cardFonts = null;
 function cardAssets(){
@@ -1991,7 +1995,7 @@ function cardWrap(ctx, text, maxW){
 }
 function cardSpaced(ctx, px){ if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px"; }
 /* Draws one 1080 x 1080 card (design is 540 units, scale 2) and returns a JPEG Blob */
-function drawCard(c, type){
+function drawCard(c, type, mime){
   return cardAssets().then(function(logo){
     var S = 2, W = 540, cv = document.createElement("canvas");
     cv.width = W * S; cv.height = W * S;
@@ -2011,7 +2015,7 @@ function drawCard(c, type){
     }
     x.fillStyle = LGOLD; x.fillRect(0, 214, W, 2); x.fillRect(0, 234, W, 2);
     /* name */
-    var name = String(c.name || "").trim() || "Valued Customer", fs = 44;
+    var name = String(c.name || "").trim() || "Dear Customer", fs = 44;
     x.fillStyle = MAROON;
     do { x.font = '700 ' + fs + 'px "Cormorant Garamond", Georgia, serif'; fs -= 2; } while (x.measureText(name).width > 428 && fs > 24);
     var y = 286; x.fillText(name, cx, y); y += 24;
@@ -2034,7 +2038,48 @@ function drawCard(c, type){
     /* footer */
     x.font = '600 12px "Inter", "DM Sans", sans-serif'; cardSpaced(x, 4); x.fillStyle = GOLD;
     x.fillText("MPS SILKS · KGF", cx, 508);
-    return new Promise(function(res){ cv.toBlob(function(b){ res(b); }, "image/jpeg", 0.92); });
+    return new Promise(function(res){ cv.toBlob(function(b){ res(b); }, mime || "image/jpeg", 0.92); });
+  });
+}
+function waLink(c){
+  var m = String(c.mobile || "").replace(/\D/g, "").slice(-10);
+  return "https://wa.me/91" + m + "?text=" + encodeURIComponent(wishText(c, c.type));
+}
+/* One click: card + wish.
+   Phone: the share menu gets the card with the wish as its caption (pick WhatsApp).
+   Computer: WhatsApp links cannot carry a photo, so the card is copied and the chat opens
+   with the wish typed in; Ctrl+V attaches the card. If copying is blocked, the card downloads. */
+function sendWish(i, btn){
+  var c = CELEB.list[i]; if (!c) return;
+  var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if (touch && navigator.canShare && window.File) {
+    if (btn) btn.disabled = true;
+    drawCard(c, c.type).then(function(blob){
+      var file = new File([blob], cardFileName(c), { type: "image/jpeg" });
+      if (navigator.canShare({ files: [file] }))
+        return navigator.share({ files: [file], text: wishText(c, c.type) }).catch(function(){});
+      window.open(waLink(c), "_blank");
+    }).catch(function(){ window.open(waLink(c), "_blank"); })
+      .then(function(){ if (btn) btn.disabled = false; });
+    return;
+  }
+  var copied = false;
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      /* must start inside the click: the picture is handed over as a promise */
+      navigator.clipboard.write([new ClipboardItem({ "image/png": drawCard(c, c.type, "image/png") })])
+        .then(function(){ toast("Card copied", "In the WhatsApp chat press <b>Ctrl+V</b> to attach the card, then Send.", "success"); })
+        .catch(function(){ cardFallback(c); });
+      copied = true;
+    }
+  } catch (e) { copied = false; }
+  window.open(waLink(c), "_blank");
+  if (!copied) cardFallback(c);
+}
+function cardFallback(c){
+  drawCard(c, c.type).then(function(b){
+    saveBlob(b, cardFileName(c));
+    toast("Card downloaded", "Drag the card from Downloads into the WhatsApp chat, then Send.", "success");
   });
 }
 function cardFileName(c){
